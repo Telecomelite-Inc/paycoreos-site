@@ -179,15 +179,18 @@ function publicFooter(): string {
 </footer>`;
 }
 
-export function pageHero(opts: { eyebrow?: string; h1: string; lede?: string; actions?: string; extra?: string; compact?: boolean }): string {
-  return `<header class="page-hero${opts.compact ? " is-compact" : ""}">
-    <div class="page-hero-inner">
-      ${opts.eyebrow ? `<p class="eyebrow">${opts.eyebrow}</p>` : ""}
+export function pageHero(opts: { eyebrow?: string; h1: string; lede?: string; actions?: string; extra?: string; aside?: string; compact?: boolean }): string {
+  const main = `${opts.eyebrow ? `<p class="eyebrow">${opts.eyebrow}</p>` : ""}
       <h1>${opts.h1}</h1>
       ${opts.lede ? `<p class="lede">${opts.lede}</p>` : ""}
       ${opts.actions ? `<div class="hero-actions">${opts.actions}</div>` : ""}
-      ${opts.extra || ""}
-    </div>
+      ${opts.extra || ""}`;
+  return `<header class="page-hero${opts.compact ? " is-compact" : ""}">
+    ${
+      opts.aside
+        ? `<div class="page-hero-inner has-aside"><div class="ph-main">${main}</div><div class="ph-aside settle">${opts.aside}</div></div>`
+        : `<div class="page-hero-inner">${main}</div>`
+    }
   </header>`;
 }
 

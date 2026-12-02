@@ -318,46 +318,78 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
   }
 }
 
+const SVC_ICONS: Record<string, string> = {
+  take: `<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>`,
+  bill: `<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/>`,
+  gateway: `<path d="M4 8h13l-3-3M20 16H7l3 3"/>`,
+  person: `<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M9 7h6M9 17h6"/><circle cx="12" cy="12" r="1.6"/>`,
+  pricing: `<path d="M3.5 12.5 11.5 4.5H19.5V12.5L11.5 20.5Z"/><circle cx="15.5" cy="8.5" r="1.4"/>`,
+  defense: `<path d="M12 3 19 6v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6Z"/><path d="m9 12 2 2 4-4"/>`,
+};
+
+function svcIcon(name: string): string {
+  return `<span class="svc-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${SVC_ICONS[name]}</svg></span>`;
+}
+
+const SERVICES_INDEX: readonly (readonly [string, string])[] = [
+  ["take", "Take the payment"],
+  ["bill", "Bill again"],
+  ["gateway", "Authorize.Net gateway and NMI gateway"],
+  ["person", "In person"],
+  ["pricing", "Pricing programs"],
+  ["defense", "Dispute defense"],
+];
+
 function servicesPage(apply: (href: string) => string): string {
   return `${pageHero({
     eyebrow: COMPANY,
     h1: "Merchant processing, gateways, point of sale, and dispute defense",
     lede: "Capabilities only. We match the account, the gateway or terminal, and dispute defense to the way you take payments. We do not publish a processing rate.",
     actions: `<a class="btn-p btn-lg" href="${esc(apply("/apply"))}">Apply ${ARROW}</a><a class="btn-s btn-lg" href="${esc(apply("/book"))}">Book an appointment</a>`,
+    aside: `<nav class="hero-index" aria-label="On this page">
+      <p class="hero-index-label">On this page</p>
+      <ol>${SERVICES_INDEX.map(([id, label]) => `<li><a class="hero-index-link" href="#svc-${id}">${svcIcon(id)}<span>${label}</span></a></li>`).join("")}</ol>
+    </nav>`,
   })}
   <section class="section alt">
     <div class="container">
       <div class="svc-grid">
-        <article class="svc-card reveal">
-          <h2>Take the payment</h2>
+        <article class="svc-card reveal" id="svc-take">
+          ${svcIcon("take")}<h2>Take the payment</h2>
           <p>Card payments in person, online, and by phone. Bank payments (ACH). A virtual terminal. A payment gateway and hosted checkout. Payment links.</p>
         </article>
-        <article class="svc-card reveal">
-          <h2>Bill again</h2>
+        <article class="svc-card reveal" id="svc-bill">
+          ${svcIcon("bill")}<h2>Bill again</h2>
           <p>Invoices by email or text. Recurring and subscription billing. Card on file.</p>
         </article>
-        <article class="svc-card wide reveal">
-          <h2>Authorize.Net gateway and NMI gateway</h2>
+        <article class="svc-card wide reveal" id="svc-gateway">
+          ${svcIcon("gateway")}<h2>Authorize.Net gateway and NMI gateway</h2>
           <p>PaycoreOS offers both gateways and is a reseller of both. They are for call centers and online stores, where a gateway is the product. A gateway is not a processor. Choosing Authorize.Net or NMI does not name the company that receives your application. We do not tell you which company that is.</p>
         </article>
-        <article class="svc-card reveal">
-          <h2>In person</h2>
+        <article class="svc-card reveal" id="svc-person">
+          ${svcIcon("person")}<h2>In person</h2>
           <p>Counter terminal, handheld terminal, and tap to pay on a phone. A Clover terminal the business already owns can be connected. PaycoreOS does not ship a new Clover unit.</p>
         </article>
-        <article class="svc-card reveal">
-          <h2>Pricing programs</h2>
+        <article class="svc-card reveal" id="svc-pricing">
+          ${svcIcon("pricing")}<h2>Pricing programs</h2>
           <p>Surcharging and dual pricing are programs a business can ask about. No percent is quoted here.</p>
         </article>
-        <article class="svc-card wide ink reveal">
+        <article class="svc-card wide ink reveal" id="svc-defense">
           <div>
-            <h2>Dispute defense</h2>
+            ${svcIcon("defense")}<h2>Dispute defense</h2>
             <p>Dispute defense is its own service for a business that already accepts cards. It is not a substitute for a processing application, and it does not open one.</p>
             <p><a class="text-link" href="${esc(apply("/dispute-defense"))}">Dispute defense for businesses that already accept cards ${ARROW}</a></p>
           </div>
           ${TOOLS}
         </article>
       </div>
-      ${feeBox()}
+      <div class="svc-fee reveal">
+        <div>
+          <h2>The application fee</h2>
+          <p><a class="text-link" href="${esc(apply("/application-fee"))}">How the $39 fee works ${ARROW}</a></p>
+        </div>
+        ${feeBox()}
+      </div>
     </div>
   </section>
   ${ctaBand(apply, { title: "Start the application", applyHref: apply("/apply"), fee: false })}`;
