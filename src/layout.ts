@@ -235,12 +235,47 @@ ${HEAD_ASSETS}
 </html>`;
 }
 
-export function simplePage(opts: { hostname: string; title: string; h1: string; body: string; path: string; statusNote?: string }): string {
+const STATUS_ICONS = {
+  check: `<path d="m7 12.5 3.2 3.2L17 9"/>`,
+  alert: `<path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/>`,
+  search: `<circle cx="11" cy="11" r="5.5"/><path d="m15.5 15.5 4 4"/>`,
+} as const;
+
+const NEXT_LINKS: readonly (readonly [string, string, string])[] = [
+  ["/", "Home", "Processing, point of sale, and dispute defense."],
+  ["/apply", "Apply", "The application fee is $39."],
+  ["/book", "Book an appointment", "Pick an open time on the booking page."],
+  ["/contact", "Contact", "Send one message. Choose a reason."],
+];
+
+export function simplePage(opts: {
+  hostname: string;
+  title: string;
+  h1: string;
+  body: string;
+  path: string;
+  statusNote?: string;
+  eyebrow?: string;
+  icon?: keyof typeof STATUS_ICONS;
+  tone?: "ok" | "error";
+}): string {
+  const icon = opts.icon
+    ? `<span class="status-icon${opts.tone === "error" ? " is-error" : opts.tone === "ok" ? " is-ok" : ""}" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${STATUS_ICONS[opts.icon]}</svg></span>`
+    : "";
+  const next = NEXT_LINKS.filter(([href]) => href !== opts.path)
+    .map(([href, label, text]) => `<a class="next-card" href="${href}"><b>${label} ${ARROW}</b><span>${text}</span></a>`)
+    .join("");
   return layout({
     hostname: opts.hostname,
     seo: { path: opts.path, title: opts.title, description: opts.h1, h1: opts.h1 },
     robots: "noindex, nofollow",
     track: false,
-    main: `${pageHero({ h1: esc(opts.h1), compact: true })}<section class="section"><div class="container prose">${opts.body}</div></section>`,
+    main: `${pageHero({ eyebrow: opts.eyebrow ? esc(opts.eyebrow) : undefined, h1: esc(opts.h1), compact: true })}
+  <section class="section">
+    <div class="container status-wrap">
+      <div class="status-card">${icon}<div class="status-body">${opts.body}</div></div>
+      <nav class="next-grid" aria-label="Next steps">${next}</nav>
+    </div>
+  </section>`,
   });
 }

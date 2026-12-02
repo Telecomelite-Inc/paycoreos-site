@@ -68,6 +68,9 @@ app.onError((err, c) => {
       path: url.pathname,
       title: "Something went wrong | PaycoreOS",
       h1: "Something went wrong",
+      eyebrow: "Error",
+      icon: "alert",
+      tone: "error",
       body: `<p>The page did not finish. If you were in the middle of an application, email <a href="mailto:${EMAIL}">${EMAIL}</a> or <a href="/book">book an appointment</a>.</p>`,
     }),
     500,
@@ -207,8 +210,7 @@ app.get("/thank-you", async (c) => {
   const url = new URL(c.req.url);
   const kind = url.searchParams.get("for") || "";
   let h1 = "Thank you";
-  let body = `<p>This page confirms a message or an appointment. It is not a payment receipt. The $39 application fee is not collected here.</p>
-    <p><a href="/contact">Send a message</a> · <a href="/book">Book an appointment</a> · <a href="/apply">Apply</a></p>`;
+  let body = `<p>This page confirms a message or an appointment. It is not a payment receipt. The $39 application fee is not collected here.</p>`;
   if (kind === "message") {
     h1 = "Message saved";
     body = `<p class="ok" role="status">We saved your message. Email from this site is not being sent yet. If you need an answer sooner, <a href="/book">book an appointment</a>.</p>
@@ -220,9 +222,10 @@ app.get("/thank-you", async (c) => {
       <p>This page is not a payment receipt. The $39 application fee is not collected here.</p>
       <p><a class="btn-s" href="/book">Book an appointment</a></p>`;
   } else if (kind === "booking") {
-    h1 = "Appointment saved";
     body = await bookingThanks(c.env.DB, url.searchParams.get("ref") || "");
+    h1 = body.includes("We could not find that appointment") ? "Appointment not found" : "Appointment saved";
   }
+  const missing = h1 === "Appointment not found";
   return c.html(
     simplePage({
       hostname: url.hostname,
@@ -230,6 +233,9 @@ app.get("/thank-you", async (c) => {
       title: `${h1} | PaycoreOS`,
       h1,
       body,
+      eyebrow: "Confirmation",
+      icon: missing ? "search" : "check",
+      tone: missing ? undefined : "ok",
     }),
   );
 });
@@ -313,6 +319,8 @@ app.notFound((c) => {
       path: url.pathname,
       title: "Page not found | PaycoreOS",
       h1: "Page not found",
+      eyebrow: "Error 404",
+      icon: "search",
       body: `<p>That page is not on PaycoreOS. <a href="/">Go to the home page</a>.</p>`,
     }),
     404,
