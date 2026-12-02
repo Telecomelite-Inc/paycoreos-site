@@ -62,7 +62,7 @@ function offerPage(
   </section>
   <section class="section alt land-steps">
     <div class="container">
-      <div class="section-head reveal"><h2>How it works</h2></div>
+      <div class="section-head reveal"><p class="eyebrow">Process</p><h2>How it works</h2></div>
       <ol class="step-list reveal">
         <li><h3>Tell us how you take payments</h3><p>The form matches the business. You say what you sell and how the card is taken.</p></li>
         <li><h3>We review the file</h3><p>Most underwriting decisions within 24–72 business hours. That is the usual pace. It is not a promise of approval.</p></li>
@@ -526,7 +526,7 @@ function homePage(apply: (href: string) => string): string {
   </header>
   <section class="section after-hero">
     <div class="container">
-      <div class="section-head reveal"><h2>Choose the business</h2></div>
+      <div class="section-head reveal"><p class="eyebrow">Solutions</p><h2>Choose the business</h2></div>
       <div class="path-grid">
         ${pathCard(apply("/call-centers"), "/assets/home/home-call-centers.webp", "Call center agents wearing headsets", "Call centers", "Take card payments over the phone, with a virtual terminal and invoicing.")}
         ${pathCard(apply("/ecommerce"), "/assets/home/home-ecommerce.webp", "Boxes packed for an online store", "Online stores", "Add a gateway, checkout, and chargeback defense for the store.")}
@@ -540,7 +540,7 @@ function homePage(apply: (href: string) => string): string {
   </section>
   <section class="section alt home-products">
     <div class="container">
-      <div class="section-head reveal"><h2>What you can add</h2></div>
+      <div class="section-head reveal"><p class="eyebrow">Products</p><h2>What you can add</h2></div>
       <div class="bento">
         ${productBlock(VISUAL_TAKE, "mist", "Take the payment", apply("/services"), "Cards in person, online, and by phone. Bank payments, a virtual terminal, and payment links.", true)}
         ${productBlock(VISUAL_BILL, "", "Bill again", apply("/services"), "Send an invoice by email or text, bill on a schedule, and keep a card on file.", true)}
@@ -552,7 +552,7 @@ function homePage(apply: (href: string) => string): string {
   </section>
   <section class="section">
     <div class="container">
-      <div class="section-head reveal"><h2>How it works</h2></div>
+      <div class="section-head reveal"><p class="eyebrow">Process</p><h2>How it works</h2></div>
       <ol class="step-list reveal">
         <li><h3>Tell us how you take payments</h3><p>The form matches the business. You say what you sell and how the card is taken.</p></li>
         <li><h3>We review the file</h3><p>Most underwriting decisions within 24–72 business hours. That is the usual pace. It is not a promise of approval.</p></li>

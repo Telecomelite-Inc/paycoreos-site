@@ -85,6 +85,8 @@ p { margin: 0 0 1em; }
 .section-head { max-width: 720px; margin-bottom: clamp(32px, 4vw, 48px); }
 .section-head.center { margin-inline: auto; text-align: center; }
 .section-head p { color: var(--body); font-size: 1.125rem; }
+.section-head .eyebrow { color: var(--green-ink); font-size: 0.78rem; margin-bottom: 12px; }
+.section.dark .section-head .eyebrow, .on-dark .section-head .eyebrow { color: var(--lime); }
 
 .eyebrow, .k, .support {
   display: inline-flex; align-items: center; gap: 8px;
@@ -458,6 +460,12 @@ html:not(.js-nav) .has-menu:focus-within .mega { display: grid; }
 }
 .step-list h3 { font-size: 1.25rem; }
 .step-list p { margin: 0; color: var(--body); }
+@media (min-width: 961px) {
+  .step-list li:not(:last-child)::after {
+    content: ""; position: absolute; top: 49px; left: calc(26px + 44px + 12px); right: calc(-1 * clamp(16px, 2vw, 24px) - 1px);
+    border-top: 1.5px dashed var(--border-strong); pointer-events: none;
+  }
+}
 
 /* Landing sections */
 .proof-band { background: var(--surface); }
@@ -770,6 +778,9 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
   .svc-grid { grid-template-columns: 1fr; }
   .svc-card.wide { grid-column: span 1; grid-template-columns: 1fr; }
   .step-list { grid-template-columns: 1fr; }
+  .step-list li { display: grid; grid-template-columns: 40px 1fr; column-gap: 16px; padding: 20px; }
+  .step-list li::before { grid-row: span 2; width: 40px; height: 40px; margin: 0; border-radius: 12px; }
+  .step-list h3 { font-size: 1.1rem; margin-top: 8px; }
   .side-card, .stepper { position: static; }
   .stepper ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .stepper ol button { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 8px 4px; gap: 6px; }
@@ -839,5 +850,5 @@ fieldset.field > .help { margin: -4px 0 10px; }
   .path-body { padding: 14px 16px; }
   .path-card h3 { font-size: 1.08rem; }
   .path-card p { font-size: 0.94rem; }
-  .product-visual { height: 230px; }
+  .product-visual { height: 268px; padding: 20px; }
 }
