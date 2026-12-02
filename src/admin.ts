@@ -13,12 +13,12 @@ type Ctx = Context<{ Bindings: Env; Variables: { user: SessionUser | null } }>;
 const FIELD_TYPES: FieldType[] = ["text", "email", "tel", "textarea", "select", "multiselect", "checkbox", "file", "radio"];
 
 export function loginPage(c: Ctx, error = ""): Response {
-  const body = `<article class="narrow"><h1>Admin sign in</h1>
+  const body = `<article class="auth-card"><p class="eyebrow">PaycoreOS admin</p><h1>Admin sign in</h1>
     ${error ? `<p class="errors" role="alert">${esc(error)}</p>` : ""}
     <form class="stack-form" method="post" action="/admin/login">
       <label>Email<input type="email" name="email" required autocomplete="username"></label>
       <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
-      <button class="btn-p" type="submit">Sign in</button>
+      <button class="btn-p btn-lg" type="submit">Sign in</button>
     </form>
     <p class="help">The admin user is created from the ADMIN_EMAIL and ADMIN_PASSWORD secrets. No password is stored in the repo.</p>
   </article>`;

@@ -26,7 +26,8 @@ const APP_COLUMNS = `a.id, a.public_ref, a.category, a.buyer_type, a.answers_jso
 
 export function loginPage(c: Ctx, error = ""): Response {
   const next = safeNext(new URL(c.req.url).searchParams.get("next"));
-  const body = `<article class="narrow">
+  const body = `<article class="auth-card">
+    <p class="eyebrow">Merchant portal</p>
     <h1>Merchant sign in</h1>
     <p>Use the email and password from your application.</p>
     ${error ? `<p class="errors" role="alert">${esc(error)}</p>` : ""}
@@ -34,8 +35,9 @@ export function loginPage(c: Ctx, error = ""): Response {
       <input type="hidden" name="next" value="${esc(next)}">
       <label>Email<input type="email" name="email" required autocomplete="username"></label>
       <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
-      <button class="btn-p" type="submit">Sign in</button>
+      <button class="btn-p btn-lg" type="submit">Sign in</button>
     </form>
+    <p class="auth-foot"><a href="/apply">Apply</a><a href="/book">Book an appointment</a><a href="/contact">Contact</a></p>
   </article>`;
   return c.html(shell(c, "Merchant sign in", "/portal/login", body), error ? 401 : 200);
 }
@@ -66,10 +68,13 @@ export async function home(c: Ctx): Promise<Response> {
     .all<MerchantApp>();
   const list = (rows.results || [])
     .map(
-      (app) => `<li><a href="/portal/app/${esc(app.public_ref)}"><strong>${esc(app.public_ref)}</strong> ${esc(categoryLabel(app.category))}</a><span>${esc(app.status_label || "Application received")} · ${esc(formatWhen(app.created_at))}</span></li>`,
+      (app) => `<li><a class="app-row" href="/portal/app/${esc(app.public_ref)}">
+        <span class="app-row-main"><strong>${esc(app.public_ref)}</strong><span>${esc(categoryLabel(app.category))} · ${esc(formatWhen(app.created_at))}</span></span>
+        <span class="status-chip"><span class="dot"></span>${esc(app.status_label || "Application received")}</span>
+      </a></li>`,
     )
     .join("");
-  const body = `<h1>Your applications</h1>${list ? `<ul class="plain-list">${list}</ul>` : "<p>No application is on this login yet.</p>"}<p><a href="/apply">Start another application</a></p>`;
+  const body = `<div class="app-head"><h1>Your applications</h1><a class="btn-s" href="/apply">Start another application</a></div>${list ? `<ul class="app-list">${list}</ul>` : `<p class="app-empty">No application is on this login yet.</p>`}`;
   return c.html(shell(c, "Merchant portal", "/portal", body));
 }
 

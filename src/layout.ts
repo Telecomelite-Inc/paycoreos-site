@@ -212,9 +212,11 @@ export function appShell(opts: { title: string; hostname: string; path: string; 
           ["/portal", "Applications"],
           ["/", "Public site"],
         ];
+  const signedOut = opts.path.endsWith("/login");
   const nav = links
     .map(([href, label]) => `<a href="${href}"${href === opts.path ? ' aria-current="page"' : ""}>${label}</a>`)
     .join("");
+  const label = opts.kind === "admin" ? "Admin" : "Portal";
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -224,13 +226,17 @@ export function appShell(opts: { title: string; hostname: string; path: string; 
 <meta name="robots" content="${esc(robotsFor(opts.hostname, opts.path))}">
 ${HEAD_ASSETS}
 </head>
-<body data-site="paycoreos" data-fee-payments="off" class="app-body">
+<body data-site="paycoreos" data-fee-payments="off" class="app-body app-${opts.kind}">
 <header class="app-bar">
-  <a class="app-brand" href="${home}">Paycore<span>OS</span> ${opts.kind === "admin" ? "Admin" : "Portal"}</a>
-  <nav class="app-nav">${nav}</nav>
-  <form method="post" action="${opts.kind === "admin" ? "/admin/logout" : "/portal/logout"}"><button type="submit" class="linkish">Sign out</button></form>
+  <a class="app-brand" href="${signedOut ? "/" : home}"><img src="/assets/logo-light.png" alt="PaycoreOS" width="300" height="112"><span class="app-tag">${label}</span></a>
+  ${
+    signedOut
+      ? `<a class="app-public" href="/">Public site</a>`
+      : `<nav class="app-nav" aria-label="${label}">${nav}</nav>
+  <form method="post" action="${opts.kind === "admin" ? "/admin/logout" : "/portal/logout"}"><button type="submit" class="linkish">Sign out</button></form>`
+  }
 </header>
-<main id="content" class="app-main">${opts.body}</main>
+<main id="content" class="app-main${signedOut ? " is-auth" : ""}">${opts.body}</main>
 </body>
 </html>`;
 }
