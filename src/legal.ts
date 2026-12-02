@@ -1,12 +1,14 @@
+import { ADDRESS, EMAIL, LOCALITY, STREET } from "./config";
+
 export function privacyHtml(): string {
   return `<article class="wrap prose">
   <p class="eyebrow">PaycoreOS, a DBA of Telecom Elite, Inc.</p>
   <h1>Privacy policy</h1>
-  <p>1809 E Broadway St, Oviedo, FL 32765<br>(407) 270-2502<br><a href="mailto:info@paycoreos.com">info@paycoreos.com</a></p>
+  <p>${ADDRESS}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br><a href="/contact">Contact page</a></p>
   <p>Effective October 23, 2026. The contact and appointment section was added November 9, 2026.</p>
   <p>This page says what we collect when you use paycoreos.com, what we do with it, and what we do not do with it. The application fee is covered in the terms, not here.</p>
   <h2>Who we are</h2>
-  <p>PaycoreOS is a name used by Telecom Elite, Inc. When this policy says "we," it means that company. The address and phone above are the ones to use. The address is a public business address.</p>
+  <p>PaycoreOS is a name used by Telecom Elite, Inc. When this policy says "we," it means that company. The address and email above, and the phone on the contact page, are the ones to use. The address is a public business address.</p>
   <h2>The application</h2>
   <p>When you apply, we collect what you type and what you upload.</p>
   <p>That includes your name, the business name, contact details, address, tax information you choose to enter, how you take payments, and the category you pick (call center, online store, retail, restaurant, or dispute defense). It includes whether you already accept cards or this is your first account.</p>
@@ -45,13 +47,13 @@ export function privacyHtml(): string {
   <p>We share a page event and a click id with Meta, Google, or LinkedIn when those tags are installed, as described above. We do not share the application file with them. The tags are not on this site yet.</p>
   <p>If a bank, a card network, or a government office requires a record, we will provide what that request actually covers. We do not volunteer your file for marketing.</p>
   <h2>How long we keep it</h2>
-  <p>We keep the application, uploads, tickets, and emails for as long as the account is open and for as long as we need them to answer a dispute about the fee or the submission. Click ids are kept with the application so we can report the sale against the ad. If you want a copy of what we hold, or you want us to delete a file we no longer need, email info@paycoreos.com or call (407) 270-2502. We cannot delete a record we still need in order to finish a submission you asked us to make, or to answer a fee dispute.</p>
+  <p>We keep the application, uploads, tickets, and emails for as long as the account is open and for as long as we need them to answer a dispute about the fee or the submission. Click ids are kept with the application so we can report the sale against the ad. If you want a copy of what we hold, or you want us to delete a file we no longer need, email ${EMAIL} or call the number on the <a href="/contact">contact page</a>. We cannot delete a record we still need in order to finish a submission you asked us to make, or to answer a fee dispute.</p>
   <h2>Security</h2>
   <p>Use a password you do not use anywhere else for the portal. Do not email card numbers. We limit the portal to the person on the application. Staff notes that name the company receiving the file stay off your screen.</p>
   <h2>Changes</h2>
   <p>If we change this policy, we will put the new date at the top of this page. The version you can read here is the current one.</p>
   <h2>Contact</h2>
-  <p>PaycoreOS, a DBA of Telecom Elite, Inc.<br>1809 E Broadway St<br>Oviedo, FL 32765<br>(407) 270-2502<br><a href="mailto:info@paycoreos.com">info@paycoreos.com</a></p>
+  <p>PaycoreOS, a DBA of Telecom Elite, Inc.<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br>Phone: see the <a href="/contact">contact page</a></p>
 </article>`;
 }
 
@@ -59,7 +61,7 @@ export function termsHtml(): string {
   return `<article class="wrap prose">
   <p class="eyebrow">PaycoreOS, a DBA of Telecom Elite, Inc.</p>
   <h1>Terms of use</h1>
-  <p>1809 E Broadway St, Oviedo, FL 32765<br>(407) 270-2502<br><a href="mailto:info@paycoreos.com">info@paycoreos.com</a></p>
+  <p>${ADDRESS}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br><a href="/contact">Contact page</a></p>
   <p>Effective October 23, 2026.</p>
   <p>These terms cover the website, the application, the $39 fee, and the merchant portal. The privacy policy says what we do with your information. If you apply, you agree to both.</p>
   <h2>The service</h2>
@@ -99,10 +101,10 @@ export function termsHtml(): string {
   <h2>The site</h2>
   <p>The pages are for businesses. They are not an offer of a consumer loan, a consumer card, or a rate. Ads must match the page they open. If an ad and a page ever disagree, the page and these terms control.</p>
   <h2>Florida law</h2>
-  <p>These terms are governed by the laws of the State of Florida. Disputes about these terms are heard in the state courts of Florida. We are located at 1809 E Broadway St, Oviedo, FL 32765, and you may also reach us at (407) 270-2502.</p>
+  <p>These terms are governed by the laws of the State of Florida. Disputes about these terms are heard in the state courts of Florida. We are located at ${ADDRESS}, and you may also reach us by phone at the number on the <a href="/contact">contact page</a>.</p>
   <h2>Changes</h2>
   <p>If we change these terms, we will change the date at the top. The fee amount and the refund rule do not change for an application you already paid, unless we are giving you a refund the old rule did not require.</p>
   <h2>Contact</h2>
-  <p>PaycoreOS, a DBA of Telecom Elite, Inc.<br>1809 E Broadway St<br>Oviedo, FL 32765<br>(407) 270-2502<br><a href="mailto:info@paycoreos.com">info@paycoreos.com</a></p>
+  <p>PaycoreOS, a DBA of Telecom Elite, Inc.<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br>Phone: see the <a href="/contact">contact page</a></p>
 </article>`;
 }

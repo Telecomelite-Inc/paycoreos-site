@@ -6,7 +6,7 @@ import { appShell } from "./layout";
 import { merchantEmailBody, queueEmail } from "./mail";
 import type { Env, SessionUser } from "./types";
 import { upcomingBookingsHtml } from "./booking";
-import { categoryLabel, esc, formatWhen, newId, nowIso } from "./util";
+import { categoryLabel, EMAIL, esc, formatWhen, newId, nowIso } from "./util";
 
 type Ctx = Context<{ Bindings: Env; Variables: { user: SessionUser | null } }>;
 
@@ -574,7 +574,7 @@ export async function messages(c: Ctx): Promise<Response> {
 export async function outbox(c: Ctx): Promise<Response> {
   const rows = await c.env.DB.prepare("SELECT to_email, from_email, subject, body, status, created_at FROM email_outbox ORDER BY created_at DESC LIMIT 100").all<Record<string, string>>();
   const body = `<h1>Email queue</h1>
-    <p class="help">These messages are stored and marked to send from info@paycoreos.com. Nothing is delivered. Real email stays off until the inbox exists.</p>
+    <p class="help">These messages are stored and marked to send from ${EMAIL}. Nothing is delivered. Real email stays off until the inbox exists.</p>
     ${(rows.results || []).map((r) => `<article class="ticket"><h3>${esc(r.subject)}</h3><p>${esc(r.status)} · ${esc(r.from_email)} → ${esc(r.to_email)} · ${esc(formatWhen(r.created_at))}</p><pre class="json">${esc(r.body)}</pre></article>`).join("") || "<p>Nothing queued.</p>"}`;
   return c.html(shell(c, "Email queue", "/admin/outbox", body));
 }

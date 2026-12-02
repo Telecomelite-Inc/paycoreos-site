@@ -1,4 +1,4 @@
-import { ADDRESS, COMPANY, EMAIL, FEE_DISCLOSURE, PHONE_DISPLAY, SITE_ORIGIN, STREET, LOCALITY } from "./util";
+import { ADDRESS, CITY, COMPANY, EMAIL, FEE_DISCLOSURE, LOCALITY, PHONE_DISPLAY, POSTAL_CODE, REGION, SITE_ORIGIN, STREET } from "./util";
 
 export type PageSeo = {
   path: string;
@@ -101,15 +101,15 @@ export const PAGES: PageSeo[] = [
   {
     path: "/contact",
     title: "Contact PaycoreOS",
-    description: `Call PaycoreOS at ${PHONE_DISPLAY}, email ${EMAIL}, or write to ${ADDRESS}.`,
+    description: `Book an appointment with PaycoreOS, send a message, email ${EMAIL}, call ${PHONE_DISPLAY}, or write to ${ADDRESS}.`,
     h1: "Contact PaycoreOS",
   },
   {
     path: "/book",
-    title: "Book a time | PaycoreOS",
+    title: "Book an appointment | PaycoreOS",
     description:
-      "Book a time for a PaycoreOS call. Pick an open slot. The call is about 20 minutes. The $39 application fee is not charged on this page.",
-    h1: "Book a time with PaycoreOS",
+      "Book an appointment for a PaycoreOS call. Pick an open time. The call is about 20 minutes. The $39 application fee is not charged on this page.",
+    h1: "Book an appointment with PaycoreOS",
   },
   {
     path: "/privacy",
@@ -208,8 +208,9 @@ The fee is not collected until the fee account is ready.
 ${COMPANY}
 ${STREET}
 ${LOCALITY}
-${PHONE_DISPLAY}
 ${EMAIL}
+Phone: ${SITE_ORIGIN}/contact
+Book an appointment: ${SITE_ORIGIN}/book
 
 ## Pages
 
@@ -225,7 +226,7 @@ ${EMAIL}
 - [Services](${SITE_ORIGIN}/services): Capabilities, gateways, and dispute defense
 - [Apply](${SITE_ORIGIN}/apply): The application
 - [About](${SITE_ORIGIN}/about): Telecom Elite, Inc., since 2013
-- [Book a time](${SITE_ORIGIN}/book): Pick an open time for a call
+- [Book an appointment](${SITE_ORIGIN}/book): Pick an open time for a call
 - [Contact](${SITE_ORIGIN}/contact): One contact form, plus phone, email, and address
 - [Application fee](${SITE_ORIGIN}/application-fee): The $39 fee and the refund rule
 - [Privacy](${SITE_ORIGIN}/privacy): Privacy policy
@@ -264,7 +265,6 @@ export function homeJsonLd(): unknown {
     name: "PaycoreOS",
     legalName: "Telecom Elite, Inc.",
     url: `${SITE_ORIGIN}/`,
-    telephone: "+1-407-270-2502",
     email: EMAIL,
     image: `${SITE_ORIGIN}/assets/logo.png`,
     description:
@@ -272,9 +272,9 @@ export function homeJsonLd(): unknown {
     address: {
       "@type": "PostalAddress",
       streetAddress: STREET,
-      addressLocality: "Oviedo",
-      addressRegion: "FL",
-      postalCode: "32765",
+      addressLocality: CITY,
+      addressRegion: REGION,
+      ...(POSTAL_CODE ? { postalCode: POSTAL_CODE } : {}),
       addressCountry: "US",
     },
     parentOrganization: {

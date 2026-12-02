@@ -1,4 +1,4 @@
-import { EMAIL, newId, nowIso } from "./util";
+import { ADDRESS, EMAIL, newId, nowIso, SITE_ORIGIN } from "./util";
 
 export async function queueEmail(
   db: D1Database,
@@ -20,8 +20,8 @@ Application ${ref}
 ${message}
 
 Sign in to the merchant portal to see the timeline and to upload a file.
-This address is info@paycoreos.com.
+This address is ${EMAIL}.
 
-1809 E Broadway St, Oviedo, FL 32765
-(407) 270-2502`;
+${ADDRESS}
+Book an appointment: ${SITE_ORIGIN}/book`;
 }
