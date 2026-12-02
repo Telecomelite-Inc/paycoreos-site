@@ -289,14 +289,18 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         eyebrow: "Application fee",
         h1: "The $39 application fee",
         lede: "The fee is $39. It is the same for call centers, online stores, retail, restaurants, businesses that already process, new businesses, and dispute defense.",
+        aside: `<div class="hero-card price-card">
+          <p class="hero-index-label">Application fee</p>
+          <p class="price">$39</p>
+          <p>The fee is not collected until the fee account is ready.</p>
+        </div>`,
       })}
       <section class="section">
-        <div class="container prose">
-          ${feeBox()}
-          <h2>When it is charged</h2>
+        <div class="container story">
+          ${storyRows(`<h2>When it is charged</h2>
           <p>After the form is complete, and only after you have seen the fee language. Not before the form. The pay button on the application is off. If you do not see a way to pay, we are not charging you. The fee is not collected until the fee account is ready.</p>
           <h2>When it is not refunded</h2>
-          <ul>
+          <ul class="dash">
             <li>You are declined.</li>
             <li>You stop responding.</li>
             <li>You cancel after we are able to submit the application.</li>
@@ -305,12 +309,22 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
           <p>Not sending that document or answer is the same as stopping. If we make the request and you do not respond for 10 business days, that counts as you stopping, and the fee is not refunded.</p>
           <h2>When it is refunded</h2>
           <p>Only when we cannot submit for a reason on our side. We make that refund within 10 business days after it is clear we cannot submit. A decline is not a refund.</p>
-          <p>The full terms are on the <a href="/terms">terms page</a>. Customer payments for your business are not taken through this fee.</p>
-          <div class="hero-actions start">
-            <a class="btn-p" href="${esc(apply("/apply"))}">Apply ${ARROW}</a>
-            <a class="btn-s" href="${esc(apply("/book"))}">Book an appointment</a>
+          <p>The full terms are on the <a href="/terms">terms page</a>. Customer payments for your business are not taken through this fee.</p>`)}
+        </div>
+      </section>
+      <section class="section alt">
+        <div class="container">
+          <div class="svc-fee flush reveal">
+            <div>
+              <h2>The fee language</h2>
+              <p><a href="${esc(apply("/contact"))}">Questions about the fee?</a> Book an appointment if you want to talk it through.</p>
+              <div class="hero-actions start">
+                <a class="btn-p" href="${esc(apply("/apply"))}">Apply ${ARROW}</a>
+                <a class="btn-s" href="${esc(apply("/book"))}">Book an appointment</a>
+              </div>
+            </div>
+            ${feeBox()}
           </div>
-          <p class="after-actions"><a href="${esc(apply("/contact"))}">Questions about the fee?</a> Book an appointment if you want to talk it through.</p>
         </div>
       </section>`;
     default:

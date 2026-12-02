@@ -548,6 +548,12 @@ html:not(.js-nav) .has-menu:focus-within .mega { display: grid; }
 .svc-fee { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 48px); align-items: start; margin-top: clamp(40px, 5vw, 64px); padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--border); }
 .svc-fee h2 { font-size: clamp(1.35rem, 2vw, 1.7rem); margin: 0 0 10px; }
 .svc-fee .fee-box { margin: 0; background: #fff; }
+.svc-fee.flush { margin-top: 0; padding-top: 0; border-top: 0; }
+.svc-fee p { color: var(--body); }
+.price-card .price { font-family: var(--display); font-size: clamp(3.5rem, 7vw, 5.5rem); line-height: 1; letter-spacing: -0.04em; font-weight: 600; color: #fff; margin: 0 0 16px; }
+.story-body ul.dash { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+.story-body ul.dash li { position: relative; padding-left: 26px; color: var(--body); font-size: 1.06rem; }
+.story-body ul.dash li::before { content: ""; position: absolute; left: 2px; top: 0.72em; width: 12px; height: 2px; border-radius: 2px; background: var(--green-ink); }
 
 /* About */
 .about-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
@@ -890,5 +896,5 @@ fieldset.field > .help { margin: -4px 0 10px; }
   .path-card h3 { font-size: 1.08rem; }
   .path-card p { font-size: 0.94rem; }
   .product-visual { height: 268px; padding: 20px; }
-  .ph-aside:has(.hero-index) { display: none; }
+  .ph-aside:has(.hero-index, .price-card) { display: none; }
 }
