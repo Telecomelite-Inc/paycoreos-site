@@ -272,15 +272,37 @@ export async function renderFee(c: AppContext): Promise<Response> {
     description: "The application is saved. The $39 fee is not collected until the fee account is ready.",
     h1: "Application saved",
   };
-  const main = `<article class="wrap prose">
-    <h1>Application saved</h1>
-    <p>We have the ${esc(categoryLabel(app.category).toLowerCase())} application <strong>${esc(app.public_ref)}</strong>. ${app.buyer_type ? esc(buyerLabel(app.buyer_type)) + "." : ""} Status: ${esc(app.status_label || "Application received")}.</p>
-    <p>PaycoreOS will call to go over the file. <a href="/book">Book an appointment for that call</a>.</p>
-    ${feeBox()}
-    <p><button type="button" class="btn-p" disabled aria-disabled="true">Pay $39</button></p>
-    <p>The pay button stays off until the fee account is ready. The fee is not collected until then. We do not take a card number on this page. There is no charge.</p>
-    <p><a class="btn-s" href="/portal">Open your portal</a></p>
-  </article>`;
+  const status = app.status_label || "Application received";
+  const main = `${pageHero({
+    eyebrow: `Application ${esc(app.public_ref)}`,
+    h1: "Application saved",
+    lede: `We have the ${esc(categoryLabel(app.category).toLowerCase())} application <strong>${esc(app.public_ref)}</strong>. ${app.buyer_type ? esc(buyerLabel(app.buyer_type)) + "." : ""} Status: ${esc(status)}.`,
+    compact: true,
+  })}
+  <section class="section">
+    <div class="container confirm-grid">
+      <div class="form-card confirm-fee">
+        <p class="eyebrow">Application fee</p>
+        <h2>The $39 fee</h2>
+        ${feeBox()}
+        <p><button type="button" class="btn-p btn-lg" disabled aria-disabled="true">Pay $39</button></p>
+        <p class="help-line">The pay button stays off until the fee account is ready. The fee is not collected until then. We do not take a card number on this page. There is no charge.</p>
+      </div>
+      <aside class="side-card confirm-next">
+        <p class="status-chip"><span class="dot"></span>${esc(status)}</p>
+        <h2>What happens next</h2>
+        <p>PaycoreOS will call to go over the file. <a href="/book">Book an appointment for that call</a>.</p>
+        <dl class="confirm-facts">
+          <div><dt>Reference</dt><dd>${esc(app.public_ref)}</dd></div>
+          <div><dt>Category</dt><dd>${esc(categoryLabel(app.category))}</dd></div>
+        </dl>
+        <div class="stack-actions">
+          <a class="btn-p" href="/portal">Open your portal ${ARROW}</a>
+          <a class="btn-s" href="/book">Book an appointment</a>
+        </div>
+      </aside>
+    </div>
+  </section>`;
   return c.html(
     layout({
       hostname: url.hostname,

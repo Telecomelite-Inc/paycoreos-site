@@ -556,6 +556,18 @@ html:not(.js-nav) .has-menu:focus-within .mega { display: grid; }
 .side-card h2 { font-size: 1.3rem; margin: 0 0 12px; font-weight: 600; letter-spacing: -0.01em; }
 .side-card p { color: var(--body); }
 .side-card .stack-actions { display: grid; gap: 10px; margin-top: 20px; }
+.confirm-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr); gap: clamp(24px, 4vw, 48px); align-items: start; }
+.confirm-fee .eyebrow { margin-bottom: 10px; }
+.confirm-fee .fee-box { margin: 0 0 22px; max-width: none; }
+.confirm-fee .help-line { color: var(--muted); font-size: 0.94rem; margin: 14px 0 0; }
+.status-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--border); font-size: 0.85rem; font-weight: 600; color: var(--green-ink); }
+.status-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(166, 226, 126, 0.35); }
+.confirm-facts { margin: 18px 0 0; display: grid; gap: 0; border-top: 1px solid var(--border); }
+.confirm-facts div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.confirm-facts dt { color: var(--muted); font-size: 0.9rem; }
+.confirm-facts dd { margin: 0; font-weight: 600; color: var(--text); font-size: 0.95rem; }
+.page-hero .lede strong { color: #fff; white-space: nowrap; }
+@media (max-width: 960px) { .confirm-next { order: -1; } }
 .highlight { border-left: 3px solid var(--green); padding: 4px 0 4px 20px; margin: 28px 0; }
 .highlight p { font-family: var(--display); font-size: 1.3rem; line-height: 1.35; color: var(--text); font-weight: 500; letter-spacing: -0.015em; margin: 0 0 8px; }
 .highlight p + p { font-family: var(--font); font-size: 0.98rem; color: var(--muted); font-weight: 400; letter-spacing: 0; }
@@ -797,7 +809,7 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
   .mock-float { left: auto; right: 4px; bottom: -24px; width: 180px; }
 }
 @media (max-width: 960px) {
-  .land-hero-inner, .proof-inner, .split-head, .story-row, .page-hero-inner.has-aside, .svc-fee, .about-grid, .contact-grid, .book-layout, .apply-shell, .footer-top { grid-template-columns: 1fr; }
+  .confirm-grid, .land-hero-inner, .proof-inner, .split-head, .story-row, .page-hero-inner.has-aside, .svc-fee, .about-grid, .contact-grid, .book-layout, .apply-shell, .footer-top { grid-template-columns: 1fr; }
   .path-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product, .product.wide { grid-column: span 1; }
