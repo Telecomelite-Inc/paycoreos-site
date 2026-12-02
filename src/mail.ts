@@ -1,4 +1,4 @@
-import { ADDRESS, EMAIL, newId, nowIso, SITE_ORIGIN } from "./util";
+import { ADDRESS, COMPANY, EMAIL, newId, nowIso, SITE_ORIGIN } from "./util";
 
 export async function queueEmail(
   db: D1Database,
@@ -13,7 +13,7 @@ export async function queueEmail(
 }
 
 export function merchantEmailBody(ref: string, message: string): string {
-  return `PaycoreOS, a DBA of Telecom Elite, Inc.
+  return `${COMPANY}
 
 Application ${ref}
 

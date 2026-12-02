@@ -1,14 +1,14 @@
-import { ADDRESS, EMAIL, LOCALITY, STREET } from "./config";
+import { ADDRESS, COMPANY, EMAIL, LOCALITY, STREET } from "./config";
 
 export function privacyHtml(): string {
   return `<article class="wrap prose">
-  <p class="eyebrow">PaycoreOS, a DBA of Telecom Elite, Inc.</p>
+  <p class="eyebrow">${COMPANY}</p>
   <h1>Privacy policy</h1>
   <p>${ADDRESS}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br><a href="/contact">Contact page</a></p>
   <p>Effective October 23, 2026. The contact and appointment section was added November 9, 2026.</p>
   <p>This page says what we collect when you use paycoreos.com, what we do with it, and what we do not do with it. The application fee is covered in the terms, not here.</p>
   <h2>Who we are</h2>
-  <p>PaycoreOS is a name used by Telecom Elite, Inc. When this policy says "we," it means that company. The address and email above, and the phone on the contact page, are the ones to use. The address is a public business address.</p>
+  <p>PaycoreOS is operated by ${COMPANY}. When this policy says "we," it means that company. The address and email above, and the phone on the contact page, are the ones to use. The address is a public business address.</p>
   <h2>The application</h2>
   <p>When you apply, we collect what you type and what you upload.</p>
   <p>That includes your name, the business name, contact details, address, tax information you choose to enter, how you take payments, and the category you pick (call center, online store, retail, restaurant, or dispute defense). It includes whether you already accept cards or this is your first account.</p>
@@ -42,7 +42,7 @@ export function privacyHtml(): string {
   <p>You can block cookies in your browser. The application still works. Blocking cookies can stop the ad networks from measuring the visit. It does not remove an application you already sent.</p>
   <h2>Who else sees information</h2>
   <p>We share an application with the company we assign, so they can underwrite it. You will not be told which company that is.</p>
-  <p>We share the fee with the company that collects the $39, once that account exists. That is either our own fee account or, if we use one, a merchant account that belongs to Telecom Elite, Inc. and is approved for this charge. It is not an account in your name. No card is collected while the pay button is off.</p>
+  <p>We share the fee with the company that collects the $39, once that account exists. That is either our own fee account or, if we use one, a merchant account that belongs to ${COMPANY} and is approved for this charge. It is not an account in your name. No card is collected while the pay button is off.</p>
   <p>We use email on our own domain to send the messages described above.</p>
   <p>We share a page event and a click id with Meta, Google, or LinkedIn when those tags are installed, as described above. We do not share the application file with them. The tags are not on this site yet.</p>
   <p>If a bank, a card network, or a government office requires a record, we will provide what that request actually covers. We do not volunteer your file for marketing.</p>
@@ -53,13 +53,13 @@ export function privacyHtml(): string {
   <h2>Changes</h2>
   <p>If we change this policy, we will put the new date at the top of this page. The version you can read here is the current one.</p>
   <h2>Contact</h2>
-  <p>PaycoreOS, a DBA of Telecom Elite, Inc.<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br>Phone: see the <a href="/contact">contact page</a></p>
+  <p>${COMPANY}<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br>Phone: see the <a href="/contact">contact page</a></p>
 </article>`;
 }
 
 export function termsHtml(): string {
   return `<article class="wrap prose">
-  <p class="eyebrow">PaycoreOS, a DBA of Telecom Elite, Inc.</p>
+  <p class="eyebrow">${COMPANY}</p>
   <h1>Terms of use</h1>
   <p>${ADDRESS}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br><a href="/contact">Contact page</a></p>
   <p>Effective October 23, 2026.</p>
@@ -88,7 +88,7 @@ export function termsHtml(): string {
   <p>Not sending that document or answer is the same as stopping responding. If we make the request and you do not respond for 10 business days, that counts as you stopping, and the fee is not refunded.</p>
   <p>The fee is refunded only when we cannot submit for a reason on our side. We make that refund within 10 business days after it is clear we cannot submit. A decline is not a refund. Silence after a request we needed is not a refund. If we can submit and you disappear, that is not a refund either.</p>
   <p>The pay button is off until our fee account is ready to take the charge. If you do not see a way to pay, we are not charging you. The fee is not collected until the fee account is ready.</p>
-  <p>The card charge, when the fee account is ready, is made by PaycoreOS, a DBA of Telecom Elite, Inc. The statement description is intended to read as a PaycoreOS application fee. Checkout shows the amount before you pay.</p>
+  <p>The card charge, when the fee account is ready, is made by ${COMPANY}. The statement description is intended to read as a PaycoreOS application fee. Checkout shows the amount before you pay.</p>
   <h2>No guaranteed result</h2>
   <p>Approval, reserves, funding speed, and whether a dispute tool can be turned on all depend on the file and on the company that receives it. We do not publish a processing rate, a range, or a percent. Nothing on the website is a promise of those outcomes. A time such as 24 to 72 business hours describes our usual pace. It is not a guarantee.</p>
   <h2>The portal</h2>
@@ -105,6 +105,6 @@ export function termsHtml(): string {
   <h2>Changes</h2>
   <p>If we change these terms, we will change the date at the top. The fee amount and the refund rule do not change for an application you already paid, unless we are giving you a refund the old rule did not require.</p>
   <h2>Contact</h2>
-  <p>PaycoreOS, a DBA of Telecom Elite, Inc.<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br>Phone: see the <a href="/contact">contact page</a></p>
+  <p>${COMPANY}<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br>Phone: see the <a href="/contact">contact page</a></p>
 </article>`;
 }

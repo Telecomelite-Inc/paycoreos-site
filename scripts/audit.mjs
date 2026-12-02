@@ -19,10 +19,11 @@ for (const path of pages) {
   const footer = text.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] || "";
   if (!footer) fail(`${path} missing footer`);
   if (!footer.includes('href="/contact"')) fail(`${path} footer missing contact link`);
-  if (!footer.includes("PaycoreOS, a DBA of Telecom Elite, Inc., 3670 Maguire Blvd, Suite 370, Orlando, FL, office@paycoreos.com.")) {
+  if (!footer.includes("PaycoreOS LLC, 3670 Maguire Blvd, Suite 370, Orlando, FL 32803, office@paycoreos.com.")) {
     fail(`${path} missing footer identity`);
   }
   if (/1809 E Broadway|Oviedo|info@paycoreos\.com/.test(text)) fail(`${path} still shows the old address or email`);
+  if (/Telecom Elite|a DBA of/i.test(text)) fail(`${path} still names the old company`);
   if (path === "/contact") {
     if (!text.includes("(407) 270-2502") || !text.includes('href="tel:+14072702502"')) fail("contact page missing the phone number");
   } else if (/\(407\) 270-2502|tel:/.test(text)) {
@@ -54,7 +55,8 @@ else {
   if (data["@type"] !== "ProfessionalService") fail("json-ld type");
   if (!data.email || !data.address) fail("json-ld contact");
   if (data.telephone) fail("json-ld shows the phone number");
-  if (data.email !== "office@paycoreos.com" || !JSON.stringify(data.address).includes("3670 Maguire Blvd")) fail("json-ld address or email");
+  if (data.email !== "office@paycoreos.com" || !JSON.stringify(data.address).includes("3670 Maguire Blvd") || data.address.postalCode !== "32803") fail("json-ld address or email");
+  if (data.legalName !== "PaycoreOS LLC" || data.parentOrganization) fail("json-ld legal name");
   const names = JSON.stringify(data);
   if (banned.test(names)) fail("json-ld names a supplier");
   if (!names.includes("Authorize.Net gateway") || !names.includes("NMI gateway") || !names.includes("Dispute defense")) fail("json-ld services");
@@ -141,7 +143,8 @@ for (const path of pages) {
 if (/thank-you|\/admin|\/portal/.test(sitemap)) fail("sitemap lists a private url");
 const llms = await (await fetch(base + "/llms.txt")).text();
 if (banned.test(llms)) fail("llms names a supplier");
-if (!llms.includes("office@paycoreos.com") || !llms.includes("3670 Maguire Blvd")) fail("llms missing contact");
+if (!llms.includes("office@paycoreos.com") || !llms.includes("3670 Maguire Blvd, Suite 370, Orlando, FL 32803")) fail("llms missing contact");
+if (/Telecom Elite/.test(llms)) fail("llms names the old company");
 if (/\(407\) 270-2502/.test(llms)) fail("llms shows the phone number");
 if (/\d+(\.\d+)?%/.test(llms)) fail("llms has a percent");
 

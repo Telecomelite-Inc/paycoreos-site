@@ -1,7 +1,7 @@
 import { withQuery } from "./attr";
 import { ARROW, pageHero } from "./layout";
 import { pageSeo, type PageSeo } from "./seo";
-import { ADDRESS, categoryLabel, COMPANY, EMAIL, esc, feeBox, PHONE_DISPLAY, PHONE_TEL } from "./util";
+import { categoryLabel, COMPANY, EMAIL, esc, feeBox, LOCALITY, PHONE_DISPLAY, PHONE_TEL, STREET } from "./util";
 
 function webp(src: string): string {
   return src.replace(/\.jpg$/, ".webp");
@@ -30,8 +30,8 @@ function offerPage(
   const href = esc(opts.applyHref);
   const proof =
     opts.boarding === false
-      ? `<p class="proof-lead">PaycoreOS is a DBA of Telecom Elite, Inc. The company has done this work since 2013.</p>`
-      : `<p class="proof-lead">PaycoreOS is a DBA of Telecom Elite, Inc. The company has done this work since 2013.</p>
+      ? `<p class="proof-lead">${COMPANY} is run by a team that has done this work since 2013.</p>`
+      : `<p class="proof-lead">${COMPANY} is run by a team that has done this work since 2013.</p>
     <div><p><strong>98% boarding success across hundreds of applications since 2013.</strong> That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p></div>`;
   return `<header class="land-hero">
     <div class="land-hero-inner">
@@ -305,7 +305,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
 
 function servicesPage(apply: (href: string) => string): string {
   return `${pageHero({
-    eyebrow: "PaycoreOS · a DBA of Telecom Elite, Inc.",
+    eyebrow: COMPANY,
     h1: "Merchant processing, gateways, point of sale, and dispute defense",
     lede: "Capabilities only. We match the account, the gateway or terminal, and dispute defense to the way you take payments. We do not publish a processing rate.",
     actions: `<a class="btn-p btn-lg" href="${esc(apply("/apply"))}">Apply ${ARROW}</a><a class="btn-s btn-lg" href="${esc(apply("/book"))}">Book an appointment</a>`,
@@ -350,9 +350,9 @@ function servicesPage(apply: (href: string) => string): string {
 
 function aboutPage(apply: (href: string) => string): string {
   return `${pageHero({
-    eyebrow: "PaycoreOS · Telecom Elite, Inc.",
+    eyebrow: COMPANY,
     h1: "About PaycoreOS",
-    lede: "PaycoreOS is a DBA of Telecom Elite, Inc. The company has been at this since 2013. The work is the same shape it has always been: get the account approved, then defend it so the account stays open.",
+    lede: `${COMPANY} is run by a team that has been at this since 2013. The work is the same shape it has always been: get the account approved, then defend it so the account stays open.`,
   })}
   <section class="section">
     <div class="container about-grid">
@@ -367,7 +367,7 @@ function aboutPage(apply: (href: string) => string): string {
       </div>
       <aside class="side-card reveal">
         <h2>Office</h2>
-        <p>${COMPANY}<br>${ADDRESS}<br><a href="mailto:${EMAIL}">${EMAIL}</a></p>
+        <p>${COMPANY}<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a></p>
         <div class="stack-actions">
           <a class="btn-p" href="${esc(apply("/apply"))}">Apply ${ARROW}</a>
           <a class="btn-s" href="${esc(apply("/book"))}">Book an appointment</a>
@@ -641,7 +641,7 @@ export function contactMain(
         <div class="contact-facts">
           <div class="contact-phone"><p class="k">Phone</p><a href="tel:${PHONE_TEL}">${PHONE_DISPLAY}</a></div>
           <div><p class="k">Email</p><a href="mailto:${EMAIL}">${EMAIL}</a></div>
-          <div><p class="k">Address</p><span>${COMPANY}<br>${ADDRESS}</span></div>
+          <div><p class="k">Address</p><span>${COMPANY}<br>${STREET}<br>${LOCALITY}</span></div>
         </div>
       </aside>
     </div>

@@ -172,7 +172,7 @@ function publicFooter(): string {
   </div>
   <div class="footer-bottom">
     <p class="sf-legal">${FOOTER_LINE}</p>
-    <p class="sf-copy">© 2026 PaycoreOS / Telecom Elite, Inc.</p>
+    <p class="sf-copy">© 2026 ${COMPANY}</p>
   </div>
 </footer>`;
 }

@@ -93,9 +93,9 @@ export const PAGES: PageSeo[] = [
   },
   {
     path: "/about",
-    title: "About PaycoreOS | Telecom Elite, Inc. since 2013",
+    title: "About PaycoreOS | PaycoreOS LLC, a team at this since 2013",
     description:
-      "PaycoreOS is a DBA of Telecom Elite, Inc. Since 2013, 98% boarding success across hundreds of applications.",
+      "PaycoreOS LLC is run by a team at this since 2013. 98% boarding success across hundreds of applications since 2013.",
     h1: "About PaycoreOS",
   },
   {
@@ -115,7 +115,7 @@ export const PAGES: PageSeo[] = [
     path: "/privacy",
     title: "Privacy policy | PaycoreOS",
     description:
-      "Privacy policy for PaycoreOS, a DBA of Telecom Elite, Inc. What an application collects, what is not uploaded to ad networks, and how to reach us.",
+      "Privacy policy for PaycoreOS LLC. What an application collects, what is not uploaded to ad networks, and how to reach us.",
     h1: "Privacy policy",
   },
   {
@@ -225,7 +225,7 @@ Book an appointment: ${SITE_ORIGIN}/book
 - [Dispute defense](${SITE_ORIGIN}/dispute-defense): Dispute defense for businesses that already accept cards
 - [Services](${SITE_ORIGIN}/services): Capabilities, gateways, and dispute defense
 - [Apply](${SITE_ORIGIN}/apply): The application
-- [About](${SITE_ORIGIN}/about): Telecom Elite, Inc., since 2013
+- [About](${SITE_ORIGIN}/about): ${COMPANY}, a team at this since 2013
 - [Book an appointment](${SITE_ORIGIN}/book): Pick an open time for a call
 - [Contact](${SITE_ORIGIN}/contact): One contact form, plus phone, email, and address
 - [Application fee](${SITE_ORIGIN}/application-fee): The $39 fee and the refund rule
@@ -263,23 +263,19 @@ export function homeJsonLd(): unknown {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
     name: "PaycoreOS",
-    legalName: "Telecom Elite, Inc.",
+    legalName: COMPANY,
     url: `${SITE_ORIGIN}/`,
     email: EMAIL,
     image: `${SITE_ORIGIN}/assets/logo.png`,
     description:
-      "PaycoreOS, a DBA of Telecom Elite, Inc., places call centers, online stores, retailers, and restaurants into merchant processing, point of sale, and Visa and Mastercard dispute defense.",
+      `${COMPANY} places call centers, online stores, retailers, and restaurants into merchant processing, point of sale, and Visa and Mastercard dispute defense.`,
     address: {
       "@type": "PostalAddress",
       streetAddress: STREET,
       addressLocality: CITY,
       addressRegion: REGION,
-      ...(POSTAL_CODE ? { postalCode: POSTAL_CODE } : {}),
+      postalCode: POSTAL_CODE,
       addressCountry: "US",
-    },
-    parentOrganization: {
-      "@type": "Organization",
-      name: "Telecom Elite, Inc.",
     },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
