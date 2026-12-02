@@ -325,6 +325,8 @@ const SVC_ICONS: Record<string, string> = {
   person: `<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M9 7h6M9 17h6"/><circle cx="12" cy="12" r="1.6"/>`,
   pricing: `<path d="M3.5 12.5 11.5 4.5H19.5V12.5L11.5 20.5Z"/><circle cx="15.5" cy="8.5" r="1.4"/>`,
   defense: `<path d="M12 3 19 6v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6Z"/><path d="m9 12 2 2 4-4"/>`,
+  clock: `<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>`,
+  file: `<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>`,
 };
 
 function svcIcon(name: string): string {
@@ -400,28 +402,40 @@ function aboutPage(apply: (href: string) => string): string {
     eyebrow: COMPANY,
     h1: "About PaycoreOS",
     lede: `${COMPANY} is run by a team that has been at this since 2013. The work is the same shape it has always been: get the account approved, then defend it so the account stays open.`,
+    actions: `<a class="btn-p btn-lg" href="${esc(apply("/apply"))}">Apply ${ARROW}</a><a class="btn-s btn-lg" href="${esc(apply("/book"))}">Book an appointment</a>`,
+    aside: `<div class="hero-card">
+      <p class="hero-index-label">Office</p>
+      <p class="hero-card-lead">${COMPANY}</p>
+      <p>${STREET}<br>${LOCALITY}</p>
+      <p><a href="mailto:${EMAIL}">${EMAIL}</a></p>
+    </div>`,
   })}
-  <section class="section">
-    <div class="container about-grid">
-      <div class="prose reveal">
-        <div class="highlight">
-          <p><strong>98% boarding success across hundreds of applications since 2013.</strong></p>
-          <p>That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p>
-        </div>
-        <p>Most files get an underwriting answer within 24 to 72 business hours. That is the usual pace. It is not a promise that yours will, and it is not a promise that the answer will be yes.</p>
-        <p>For phone payments and online checkout, PaycoreOS resells the Authorize.Net gateway and the NMI gateway. Those are gateways, not the company that underwrites the account.</p>
-        <p>There is no one-size-fits-all account. The form asks how you take payments. A person submits the file. The merchant portal never names the company that received it.</p>
-      </div>
-      <aside class="side-card reveal">
-        <h2>Office</h2>
-        <p>${COMPANY}<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a></p>
-        <div class="stack-actions">
-          <a class="btn-p" href="${esc(apply("/apply"))}">Apply ${ARROW}</a>
-          <a class="btn-s" href="${esc(apply("/book"))}">Book an appointment</a>
-        </div>
-      </aside>
+  <section class="proof-band section tight">
+    <div class="container proof-inner reveal">
+      <p class="proof-lead">98% boarding success across hundreds of applications since 2013.</p>
+      <div><p>That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p></div>
     </div>
-  </section>`;
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal"><p class="eyebrow">How the work is done</p><h2>Approved, then defended</h2></div>
+      <div class="svc-grid three">
+        <article class="svc-card reveal">
+          ${svcIcon("clock")}<h3>Underwriting pace</h3>
+          <p>Most files get an underwriting answer within 24 to 72 business hours. That is the usual pace. It is not a promise that yours will, and it is not a promise that the answer will be yes.</p>
+        </article>
+        <article class="svc-card reveal">
+          ${svcIcon("gateway")}<h3>Gateways</h3>
+          <p>For phone payments and online checkout, PaycoreOS resells the Authorize.Net gateway and the NMI gateway. Those are gateways, not the company that underwrites the account.</p>
+        </article>
+        <article class="svc-card reveal">
+          ${svcIcon("file")}<h3>A file for your business</h3>
+          <p>There is no one-size-fits-all account. The form asks how you take payments. A person submits the file. The merchant portal never names the company that received it.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  ${ctaBand(apply, { title: "Start the application", applyHref: apply("/apply") })}`;
 }
 
 function pathCard(href: string, src: string, alt: string, title: string, benefit: string): string {
