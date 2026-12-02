@@ -580,7 +580,10 @@ function renderField(field: FieldDef, answers: Answers, opts: { half?: boolean; 
   const buyerTypes = opts.buyerTypes ? ` data-buyer-types="${esc(opts.buyerTypes)}"` : "";
   const help = field.help_text ? `<span class="help">${esc(field.help_text)}</span>` : "";
   const mark = field.required ? ' <span class="req">Required</span>' : "";
-  const screening = field.screening ? `<span class="help">For PaycoreOS, not sent as a processor field.</span>` : "";
+  const screening =
+    field.screening && !/not sent as a processor field/i.test(field.help_text || "")
+      ? `<span class="help">For PaycoreOS, not sent as a processor field.</span>`
+      : "";
   let control = "";
   if (field.field_type === "textarea") {
     control = `<textarea name="f_${esc(field.key)}"${required}${dataRequired}>${esc(answerString(value))}</textarea>`;
