@@ -85,6 +85,25 @@
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
+  var tocLinks = document.querySelectorAll(".legal-toc a");
+  var tocHeads = document.querySelectorAll(".legal h2[id]");
+  if (tocLinks.length && tocHeads.length) {
+    var tocTicking = false;
+    var markToc = function () {
+      tocTicking = false;
+      var current = tocHeads[0];
+      tocHeads.forEach(function (h) { if (h.getBoundingClientRect().top < 140) current = h; });
+      tocLinks.forEach(function (a) {
+        if (a.getAttribute("href") === "#" + current.id) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    };
+    markToc();
+    window.addEventListener("scroll", function () {
+      if (!tocTicking) { tocTicking = true; window.requestAnimationFrame(markToc); }
+    }, { passive: true });
+  }
+
   var reveals = document.querySelectorAll(".reveal");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reveals.length || reduce || !("IntersectionObserver" in window)) {

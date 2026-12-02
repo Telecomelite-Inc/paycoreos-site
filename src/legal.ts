@@ -1,13 +1,44 @@
 import { ADDRESS, COMPANY, EMAIL, LOCALITY, STREET } from "./config";
+import { pageHero } from "./layout";
+
+function slug(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/&amp;|\$/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function legalPage(opts: { title: string; effective: string; intro: string; body: string }): string {
+  const toc: [string, string][] = [];
+  const body = opts.body.replace(/<h2>(.*?)<\/h2>/g, (_, text: string) => {
+    const id = slug(text);
+    toc.push([id, text]);
+    return `<h2 id="${id}">${text}</h2>`;
+  });
+  const list = `<ol>${toc.map(([id, text]) => `<li><a href="#${id}">${text}</a></li>`).join("")}</ol>`;
+  return `${pageHero({
+    eyebrow: COMPANY,
+    h1: opts.title,
+    lede: opts.intro,
+    extra: `<p class="legal-effective">${opts.effective}</p>
+    <p class="legal-meta"><span>${ADDRESS}</span><a href="mailto:${EMAIL}">${EMAIL}</a><a href="/contact">Contact page</a></p>`,
+  })}
+  <section class="section legal-section">
+    <div class="container legal-layout">
+      <nav class="legal-toc" aria-label="On this page"><p class="legal-toc-label">On this page</p>${list}</nav>
+      <details class="legal-toc-mobile"><summary>On this page</summary>${list}</details>
+      <article class="prose legal">${body}</article>
+    </div>
+  </section>`;
+}
 
 export function privacyHtml(): string {
-  return `<article class="wrap prose">
-  <p class="eyebrow">${COMPANY}</p>
-  <h1>Privacy policy</h1>
-  <p>${ADDRESS}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br><a href="/contact">Contact page</a></p>
-  <p>Effective October 23, 2026. The contact and appointment section was added November 9, 2026.</p>
-  <p>This page says what we collect when you use paycoreos.com, what we do with it, and what we do not do with it. The application fee is covered in the terms, not here.</p>
-  <h2>Who we are</h2>
+  return legalPage({
+    title: "Privacy policy",
+    effective: "Effective October 23, 2026. The contact and appointment section was added November 9, 2026.",
+    intro: "This page says what we collect when you use paycoreos.com, what we do with it, and what we do not do with it. The application fee is covered in the terms, not here.",
+    body: `  <h2>Who we are</h2>
   <p>PaycoreOS is operated by ${COMPANY}. When this policy says "we," it means that company. The address and email above, and the phone on the contact page, are the ones to use. The address is a public business address.</p>
   <h2>The application</h2>
   <p>When you apply, we collect what you type and what you upload.</p>
@@ -53,18 +84,16 @@ export function privacyHtml(): string {
   <h2>Changes</h2>
   <p>If we change this policy, we will put the new date at the top of this page. The version you can read here is the current one.</p>
   <h2>Contact</h2>
-  <p>${COMPANY}<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br>Phone: see the <a href="/contact">contact page</a></p>
-</article>`;
+  <p>${COMPANY}<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br>Phone: see the <a href="/contact">contact page</a></p>`,
+  });
 }
 
 export function termsHtml(): string {
-  return `<article class="wrap prose">
-  <p class="eyebrow">${COMPANY}</p>
-  <h1>Terms of use</h1>
-  <p>${ADDRESS}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br><a href="/contact">Contact page</a></p>
-  <p>Effective October 23, 2026.</p>
-  <p>These terms cover the website, the application, the $39 fee, and the merchant portal. The privacy policy says what we do with your information. If you apply, you agree to both.</p>
-  <h2>The service</h2>
+  return legalPage({
+    title: "Terms of use",
+    effective: "Effective October 23, 2026.",
+    intro: "These terms cover the website, the application, the $39 fee, and the merchant portal. The privacy policy says what we do with your information. If you apply, you agree to both.",
+    body: `  <h2>The service</h2>
   <p>PaycoreOS reviews a merchant application and submits it. We place processing, a gateway or virtual terminal, point of sale, invoicing, and Visa and Mastercard dispute tools when they fit the way you take payments. The Authorize.Net gateway and the NMI gateway are gateways PaycoreOS resells. They are not the company that underwrites the account.</p>
   <p>We choose the company that receives the application. We do not tell you which company has it. The portal, status messages, and emails will not name that company. Asking us to name it is not part of the service.</p>
   <p>We do not guarantee approval. We do not guarantee a lower rate, a savings amount, or a processing price. A processing price, if you are approved, comes from the company on that account. It is not set by these terms.</p>
@@ -105,6 +134,6 @@ export function termsHtml(): string {
   <h2>Changes</h2>
   <p>If we change these terms, we will change the date at the top. The fee amount and the refund rule do not change for an application you already paid, unless we are giving you a refund the old rule did not require.</p>
   <h2>Contact</h2>
-  <p>${COMPANY}<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br>Phone: see the <a href="/contact">contact page</a></p>
-</article>`;
+  <p>${COMPANY}<br>${STREET}<br>${LOCALITY}<br><a href="mailto:${EMAIL}">${EMAIL}</a><br>Phone: see the <a href="/contact">contact page</a></p>`,
+  });
 }
