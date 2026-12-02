@@ -1,55 +1,81 @@
 import { withQuery } from "./attr";
+import { ARROW, pageHero } from "./layout";
 import { pageSeo, type PageSeo } from "./seo";
-import { ADDRESS, categoryLabel, EMAIL, esc, feeBox, PHONE_DISPLAY, PHONE_TEL } from "./util";
+import { ADDRESS, categoryLabel, COMPANY, EMAIL, esc, feeBox, PHONE_DISPLAY, PHONE_TEL } from "./util";
+
+function webp(src: string): string {
+  return src.replace(/\.jpg$/, ".webp");
+}
+
+function ctaBand(apply: (href: string) => string, opts: { title: string; applyHref: string; fee?: boolean }): string {
+  return `<section class="cta-wrap">
+    <div class="cta-container">
+      <div class="cta-band reveal">
+        <h2>${opts.title}</h2>
+        <p class="lede">Want a read on the file first?</p>
+        <div class="home-cta">
+          <a class="btn-p btn-lg" href="${esc(opts.applyHref)}">Apply ${ARROW}</a>
+          <a class="btn-s btn-lg" href="${esc(apply("/book"))}">Book an appointment</a>
+        </div>
+        ${opts.fee === false ? "" : `<p class="home-fee"><a href="${esc(apply("/application-fee"))}">The application fee is $39.</a></p>`}
+      </div>
+    </div>
+  </section>`;
+}
 
 function offerPage(
   apply: (href: string) => string,
   opts: { h1: string; sub: string; applyHref: string; image: string; alt: string; painTitle: string; pain: string; story: string; boarding?: boolean },
 ): string {
   const href = esc(opts.applyHref);
-  const fee = `<p class="home-fee"><a href="${esc(apply("/application-fee"))}">The application fee is $39.</a></p>`;
-  const actions = (callLink: boolean) => `<div class="home-cta">
-      <a class="btn-p" href="${href}">Apply</a>
-      ${fee}
-      ${callLink ? `<p class="home-call"><a href="${esc(apply("/book"))}">Want a read on the file first?</a></p>` : ""}
-    </div>`;
   const proof =
     opts.boarding === false
-      ? `<p>PaycoreOS is a DBA of Telecom Elite, Inc. The company has done this work since 2013.</p>`
-      : `<p>PaycoreOS is a DBA of Telecom Elite, Inc. The company has done this work since 2013.</p>
-    <p><strong>98% boarding success across hundreds of applications since 2013.</strong> That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p>`;
+      ? `<p class="proof-lead">PaycoreOS is a DBA of Telecom Elite, Inc. The company has done this work since 2013.</p>`
+      : `<p class="proof-lead">PaycoreOS is a DBA of Telecom Elite, Inc. The company has done this work since 2013.</p>
+    <div><p><strong>98% boarding success across hundreds of applications since 2013.</strong> That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p></div>`;
   return `<header class="land-hero">
-    <div class="land-copy">
-      <p class="eyebrow">PaycoreOS · since 2013</p>
-      <h1>${opts.h1}</h1>
-      <p class="land-sub">${opts.sub}</p>
-      ${actions(true)}
+    <div class="land-hero-inner">
+      <div class="land-copy">
+        <p class="eyebrow rise">PaycoreOS · since 2013</p>
+        <h1 class="rise rise-1">${opts.h1}</h1>
+        <p class="land-sub rise rise-2">${opts.sub}</p>
+        <div class="hero-actions rise rise-3">
+          <a class="btn-p btn-lg" href="${href}">Apply ${ARROW}</a>
+          <a class="btn-s btn-lg" href="${esc(apply("/book"))}">Book an appointment</a>
+        </div>
+        <p class="home-fee rise rise-3"><a href="${esc(apply("/application-fee"))}">The application fee is $39.</a></p>
+      </div>
+      <figure class="land-figure rise rise-2">
+        <img src="${esc(webp(opts.image))}" alt="${esc(opts.alt)}" width="960" height="720" fetchpriority="high">
+      </figure>
     </div>
-    <figure class="land-figure">
-      <img src="${esc(opts.image)}" alt="${esc(opts.alt)}" width="1152" height="864">
-    </figure>
   </header>
-  <section class="land-proof wrap">${proof}</section>
-  <section class="land-pain wrap">
-    <h2>${opts.painTitle}</h2>
-    ${opts.pain}
+  <section class="proof-band section tight land-proof">
+    <div class="container proof-inner reveal">${proof}</div>
   </section>
-  <section class="land-steps wrap">
-    <h2>How it works</h2>
-    <ol class="step-list">
-      <li><h3>Tell us how you take payments</h3><p>The form matches the business. You say what you sell and how the card is taken.</p></li>
-      <li><h3>We review the file</h3><p>Most underwriting decisions within 24–72 business hours. That is the usual pace. It is not a promise of approval.</p></li>
-      <li><h3>We call you</h3><p>PaycoreOS calls to go over the file. The call is about 20 minutes. <a href="${esc(apply("/book"))}">Pick a time</a>.</p></li>
-    </ol>
+  <section class="section land-pain">
+    <div class="container split-head reveal">
+      <h2>${opts.painTitle}</h2>
+      <div>${opts.pain}</div>
+    </div>
   </section>
-  <section class="land-story wrap">${opts.story}</section>
-  <section class="land-close wrap">
-    <h2>Start the application</h2>
-    ${actions(false)}
-  </section>`;
+  <section class="section alt land-steps">
+    <div class="container">
+      <div class="section-head reveal"><h2>How it works</h2></div>
+      <ol class="step-list reveal">
+        <li><h3>Tell us how you take payments</h3><p>The form matches the business. You say what you sell and how the card is taken.</p></li>
+        <li><h3>We review the file</h3><p>Most underwriting decisions within 24–72 business hours. That is the usual pace. It is not a promise of approval.</p></li>
+        <li><h3>We call you</h3><p>PaycoreOS calls to go over the file. The call is about 20 minutes. <a href="${esc(apply("/book"))}">Book an appointment</a>.</p></li>
+      </ol>
+    </div>
+  </section>
+  <section class="section land-story">
+    <div class="container story reveal">${opts.story}</div>
+  </section>
+  ${ctaBand(apply, { title: "Start the application", applyHref: opts.applyHref })}`;
 }
 
-const TOOLS = `<ul class="plain">
+const TOOLS = `<ul class="tool-list">
   <li>Visa Order Insight</li>
   <li>Rapid Dispute Resolution</li>
   <li>Cardholder Dispute Resolution Network</li>
@@ -238,127 +264,302 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         boarding: false,
       });
     case "/services":
-      return `<header class="hero">
-        <p class="eyebrow">PaycoreOS · a DBA of Telecom Elite, Inc.</p>
-        <h1>Merchant processing, gateways, point of sale, and dispute defense</h1>
-        <p class="lede">Capabilities only. We match the account, the gateway or terminal, and dispute defense to the way you take payments. We do not publish a processing rate.</p>
-        <div class="hero-actions"><a class="btn-p" href="${esc(apply("/apply"))}">Apply</a></div>
-        <p class="home-call"><a href="${esc(apply("/book"))}">Want a read on the file first?</a></p>
-      </header>
-      <section class="wrap">
-        <h2>Take the payment</h2>
-        <p>Card payments in person, online, and by phone. Bank payments (ACH). A virtual terminal. A payment gateway and hosted checkout. Payment links.</p>
-        <h2>Authorize.Net gateway and NMI gateway</h2>
-        <p>PaycoreOS offers both gateways and is a reseller of both. They are for call centers and online stores, where a gateway is the product. A gateway is not a processor. Choosing Authorize.Net or NMI does not name the company that receives your application. We do not tell you which company that is.</p>
-        <h2>Bill again</h2>
-        <p>Invoices by email or text. Recurring and subscription billing. Card on file.</p>
-        <h2>In person</h2>
-        <p>Counter terminal, handheld terminal, and tap to pay on a phone. A Clover terminal the business already owns can be connected. PaycoreOS does not ship a new Clover unit.</p>
-        <h2>Dispute defense</h2>
-        <p>Dispute defense is its own service for a business that already accepts cards. It is not a substitute for a processing application, and it does not open one.</p>
-        ${TOOLS}
-        <p><a href="${esc(apply("/dispute-defense"))}">Dispute defense for businesses that already accept cards</a></p>
-        <h2>Pricing programs</h2>
-        <p>Surcharging and dual pricing are programs a business can ask about. No percent is quoted here.</p>
-        ${feeBox()}
-      </section>`;
+      return servicesPage(apply);
     case "/about":
-      return `<article class="wrap prose">
-        <p class="eyebrow">PaycoreOS · Telecom Elite, Inc.</p>
-        <h1>About PaycoreOS</h1>
-        <p>PaycoreOS is a DBA of Telecom Elite, Inc. The company has been at this since 2013. The work is the same shape it has always been: get the account approved, then defend it so the account stays open.</p>
-        <p><strong>98% boarding success across hundreds of applications since 2013.</strong> That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p>
-        <p>Most files get an underwriting answer within 24 to 72 business hours. That is the usual pace. It is not a promise that yours will, and it is not a promise that the answer will be yes.</p>
-        <p>For phone payments and online checkout, PaycoreOS resells the Authorize.Net gateway and the NMI gateway. Those are gateways, not the company that underwrites the account.</p>
-        <p>There is no one-size-fits-all account. The form asks how you take payments. A person submits the file. The merchant portal never names the company that received it.</p>
-        <h2>Office</h2>
-        <p>PaycoreOS, a DBA of Telecom Elite, Inc.<br>${ADDRESS}<br><a href="tel:${PHONE_TEL}">${PHONE_DISPLAY}</a><br><a href="mailto:${EMAIL}">${EMAIL}</a></p>
-        <p><a class="btn-p" href="${esc(apply("/apply"))}">Apply</a> <a class="btn-s" href="${esc(apply("/book"))}">Book a time</a></p>
-      </article>`;
+      return aboutPage(apply);
     case "/contact":
       return contactMain(url, { received: contactReceived });
     case "/application-fee":
-      return `<article class="wrap prose">
-        <h1>The $39 application fee</h1>
-        <p>The fee is $39. It is the same for call centers, online stores, retail, restaurants, businesses that already process, new businesses, and dispute defense.</p>
-        ${feeBox()}
-        <h2>When it is charged</h2>
-        <p>After the form is complete, and only after you have seen the fee language. Not before the form. The pay button on the application is off. If you do not see a way to pay, we are not charging you. The fee is not collected until the fee account is ready.</p>
-        <h2>When it is not refunded</h2>
-        <ul>
-          <li>You are declined.</li>
-          <li>You stop responding.</li>
-          <li>You cancel after we are able to submit the application.</li>
-          <li>We ask for a document or an answer we need in order to review or submit, and you do not provide it.</li>
-        </ul>
-        <p>Not sending that document or answer is the same as stopping. If we make the request and you do not respond for 10 business days, that counts as you stopping, and the fee is not refunded.</p>
-        <h2>When it is refunded</h2>
-        <p>Only when we cannot submit for a reason on our side. We make that refund within 10 business days after it is clear we cannot submit. A decline is not a refund.</p>
-        <p>The full terms are on the <a href="/terms">terms page</a>. Customer payments for your business are not taken through this fee.</p>
-        <p><a class="btn-p" href="${esc(apply("/apply"))}">Apply</a></p>
-        <p><a href="${esc(apply("/contact"))}">Questions about the fee?</a> <a href="${esc(apply("/book"))}">Book a time</a> if you want to talk it through.</p>
-      </article>`;
+      return `${pageHero({
+        eyebrow: "Application fee",
+        h1: "The $39 application fee",
+        lede: "The fee is $39. It is the same for call centers, online stores, retail, restaurants, businesses that already process, new businesses, and dispute defense.",
+      })}
+      <section class="section">
+        <div class="container prose">
+          ${feeBox()}
+          <h2>When it is charged</h2>
+          <p>After the form is complete, and only after you have seen the fee language. Not before the form. The pay button on the application is off. If you do not see a way to pay, we are not charging you. The fee is not collected until the fee account is ready.</p>
+          <h2>When it is not refunded</h2>
+          <ul>
+            <li>You are declined.</li>
+            <li>You stop responding.</li>
+            <li>You cancel after we are able to submit the application.</li>
+            <li>We ask for a document or an answer we need in order to review or submit, and you do not provide it.</li>
+          </ul>
+          <p>Not sending that document or answer is the same as stopping. If we make the request and you do not respond for 10 business days, that counts as you stopping, and the fee is not refunded.</p>
+          <h2>When it is refunded</h2>
+          <p>Only when we cannot submit for a reason on our side. We make that refund within 10 business days after it is clear we cannot submit. A decline is not a refund.</p>
+          <p>The full terms are on the <a href="/terms">terms page</a>. Customer payments for your business are not taken through this fee.</p>
+          <div class="hero-actions start">
+            <a class="btn-p" href="${esc(apply("/apply"))}">Apply ${ARROW}</a>
+            <a class="btn-s" href="${esc(apply("/book"))}">Book an appointment</a>
+          </div>
+          <p class="after-actions"><a href="${esc(apply("/contact"))}">Questions about the fee?</a> Book an appointment if you want to talk it through.</p>
+        </div>
+      </section>`;
     default:
       return null;
   }
 }
 
+function servicesPage(apply: (href: string) => string): string {
+  return `${pageHero({
+    eyebrow: "PaycoreOS · a DBA of Telecom Elite, Inc.",
+    h1: "Merchant processing, gateways, point of sale, and dispute defense",
+    lede: "Capabilities only. We match the account, the gateway or terminal, and dispute defense to the way you take payments. We do not publish a processing rate.",
+    actions: `<a class="btn-p btn-lg" href="${esc(apply("/apply"))}">Apply ${ARROW}</a><a class="btn-s btn-lg" href="${esc(apply("/book"))}">Book an appointment</a>`,
+  })}
+  <section class="section alt">
+    <div class="container">
+      <div class="svc-grid">
+        <article class="svc-card reveal">
+          <h2>Take the payment</h2>
+          <p>Card payments in person, online, and by phone. Bank payments (ACH). A virtual terminal. A payment gateway and hosted checkout. Payment links.</p>
+        </article>
+        <article class="svc-card reveal">
+          <h2>Bill again</h2>
+          <p>Invoices by email or text. Recurring and subscription billing. Card on file.</p>
+        </article>
+        <article class="svc-card wide reveal">
+          <h2>Authorize.Net gateway and NMI gateway</h2>
+          <p>PaycoreOS offers both gateways and is a reseller of both. They are for call centers and online stores, where a gateway is the product. A gateway is not a processor. Choosing Authorize.Net or NMI does not name the company that receives your application. We do not tell you which company that is.</p>
+        </article>
+        <article class="svc-card reveal">
+          <h2>In person</h2>
+          <p>Counter terminal, handheld terminal, and tap to pay on a phone. A Clover terminal the business already owns can be connected. PaycoreOS does not ship a new Clover unit.</p>
+        </article>
+        <article class="svc-card reveal">
+          <h2>Pricing programs</h2>
+          <p>Surcharging and dual pricing are programs a business can ask about. No percent is quoted here.</p>
+        </article>
+        <article class="svc-card wide ink reveal">
+          <div>
+            <h2>Dispute defense</h2>
+            <p>Dispute defense is its own service for a business that already accepts cards. It is not a substitute for a processing application, and it does not open one.</p>
+            <p><a class="text-link" href="${esc(apply("/dispute-defense"))}">Dispute defense for businesses that already accept cards ${ARROW}</a></p>
+          </div>
+          ${TOOLS}
+        </article>
+      </div>
+      ${feeBox()}
+    </div>
+  </section>
+  ${ctaBand(apply, { title: "Start the application", applyHref: apply("/apply"), fee: false })}`;
+}
+
+function aboutPage(apply: (href: string) => string): string {
+  return `${pageHero({
+    eyebrow: "PaycoreOS · Telecom Elite, Inc.",
+    h1: "About PaycoreOS",
+    lede: "PaycoreOS is a DBA of Telecom Elite, Inc. The company has been at this since 2013. The work is the same shape it has always been: get the account approved, then defend it so the account stays open.",
+  })}
+  <section class="section">
+    <div class="container about-grid">
+      <div class="prose reveal">
+        <div class="highlight">
+          <p><strong>98% boarding success across hundreds of applications since 2013.</strong></p>
+          <p>That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p>
+        </div>
+        <p>Most files get an underwriting answer within 24 to 72 business hours. That is the usual pace. It is not a promise that yours will, and it is not a promise that the answer will be yes.</p>
+        <p>For phone payments and online checkout, PaycoreOS resells the Authorize.Net gateway and the NMI gateway. Those are gateways, not the company that underwrites the account.</p>
+        <p>There is no one-size-fits-all account. The form asks how you take payments. A person submits the file. The merchant portal never names the company that received it.</p>
+      </div>
+      <aside class="side-card reveal">
+        <h2>Office</h2>
+        <p>${COMPANY}<br>${ADDRESS}<br><a href="mailto:${EMAIL}">${EMAIL}</a></p>
+        <div class="stack-actions">
+          <a class="btn-p" href="${esc(apply("/apply"))}">Apply ${ARROW}</a>
+          <a class="btn-s" href="${esc(apply("/book"))}">Book an appointment</a>
+        </div>
+      </aside>
+    </div>
+  </section>`;
+}
+
 function pathCard(href: string, src: string, alt: string, title: string, benefit: string): string {
-  return `<a class="path-card" href="${esc(href)}">
-    <img src="${esc(src)}" alt="${esc(alt)}" width="1152" height="864">
-    <h3>${esc(title)}</h3>
-    <p>${esc(benefit)}</p>
+  return `<a class="path-card reveal" href="${esc(href)}">
+    <div class="path-media"><img src="${esc(webp(src))}" alt="${esc(alt)}" width="960" height="720" loading="lazy" decoding="async"></div>
+    <div class="path-body">
+      <h3>${esc(title)} ${ARROW}</h3>
+      <p>${esc(benefit)}</p>
+    </div>
   </a>`;
 }
 
-function productBlock(src: string, alt: string, title: string, href: string, copy: string): string {
-  return `<article class="product">
-    <img src="${esc(src)}" alt="${esc(alt)}" width="1152" height="864">
-    <div>
+function productBlock(visual: string, tone: string, title: string, href: string, copy: string, wide = false): string {
+  return `<article class="product reveal${wide ? " wide" : ""}">
+    <div class="product-visual ${tone}" aria-hidden="true">${visual}</div>
+    <div class="product-body">
       <h3><a href="${esc(href)}">${esc(title)}</a></h3>
       <p>${esc(copy)}</p>
     </div>
   </article>`;
 }
 
-function homePage(apply: (href: string) => string): string {
-  return `<header class="home-hero">
-    <div class="home-hero-copy">
-      <p class="eyebrow">Merchant processing</p>
-      <h1>Processing, point of sale, and dispute defense.</h1>
-      <p class="home-sub">For call centers, online stores, retailers, and restaurants. Already processing, just starting, or declined by a big bank.</p>
-      <div class="home-cta">
-        <a class="btn-p" href="${esc(apply("/apply"))}">Apply</a>
-        <p class="home-fee">The application fee is $39.</p>
-        <p class="home-call"><a href="${esc(apply("/book"))}">Want a read on the file first?</a></p>
+const NFC = `<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+
+const VISUAL_TAKE = `<div class="ui">
+  <div class="ui-card">
+    <div class="ui-title">New payment <span class="ui-tag">Virtual terminal</span></div>
+    <div class="ui-seg"><span>In person</span><span>Online</span><span class="on">Phone</span></div>
+    <div class="ui-field"><span>Card number</span><span>•••• ••••</span></div>
+    <div class="ui-field"><span>Expiry · CVC</span><span>•• / ••</span></div>
+    <span class="ui-btn">Take payment</span>
+  </div>
+</div>`;
+
+const VISUAL_BILL = `<div class="ui">
+  <div class="ui-card">
+    <div class="ui-title">Invoice <span class="ui-tag">Recurring</span></div>
+    <div class="ui-line w80"></div><div class="ui-line w60"></div><div class="ui-line w40"></div>
+    <div class="ui-seg two gap-top"><span class="on">Email</span><span>Text</span></div>
+    <div class="ui-row gap-top-sm"><span>Card on file</span><span class="ui-toggle on"></span></div>
+    <span class="ui-btn">Send invoice</span>
+  </div>
+</div>`;
+
+const VISUAL_POS = `<div class="ui-terminal">
+  <div class="scr"><small>Handheld</small><b>Tap to pay</b><div class="nfc">${NFC}</div></div>
+  <div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>`;
+
+const VISUAL_DEFENSE = `<div class="ui">
+  <div class="ui-card">
+    <div class="ui-title">Dispute tools <span class="ui-tag ink">Visa · Mastercard</span></div>
+    <div class="ui-row"><span>Visa Order Insight</span><span class="ui-toggle on"></span></div>
+    <div class="ui-row"><span>Rapid Dispute Resolution</span><span class="ui-toggle on"></span></div>
+    <div class="ui-row"><span>Mastercard Ethoca Alerts</span><span class="ui-toggle on"></span></div>
+    <div class="ui-row"><span>Compelling Evidence 3.0</span><span class="ui-toggle"></span></div>
+  </div>
+</div>`;
+
+const VISUAL_GATEWAY = `<div class="ui">
+  <div class="ui-card">
+    <div class="ui-title">Hosted checkout <span class="ui-tag">Gateway</span></div>
+    <div class="ui-seg two"><span class="on">Authorize.Net</span><span>NMI</span></div>
+    <div class="ui-field"><span>Name on card</span><span></span></div>
+    <div class="ui-field"><span>Card number</span><span>•••• ••••</span></div>
+    <span class="ui-btn lime">Checkout</span>
+  </div>
+</div>`;
+
+function portalIllustration(): string {
+  return `<div class="mock" aria-hidden="true">
+    <div class="mock-window">
+      <div class="mock-bar"><span class="mock-dots"><i></i><i></i><i></i></span><span class="mock-url">paycoreos.com/portal</span><span class="mock-spacer"></span></div>
+      <div class="mock-body">
+        <aside class="mock-side">
+          <div class="mock-brand">Paycore<span>OS</span> Portal</div>
+          <div class="mock-nav active"><i></i>Applications</div>
+          <div class="mock-nav"><i></i>Timeline</div>
+          <div class="mock-nav"><i></i>Uploads</div>
+          <div class="mock-nav"><i></i>Tickets</div>
+        </aside>
+        <div class="mock-main">
+          <div class="mock-head">
+            <div><small>Application</small><strong>Retail · I already accept cards</strong></div>
+            <span class="mock-status">In review</span>
+          </div>
+          <div class="mock-grid">
+            <section class="mock-card">
+              <h4>Timeline</h4>
+              <ol class="mock-steps">
+                <li class="done"><span class="dot"></span><div><b>Application received</b><span>We have the application.</span></div></li>
+                <li class="now"><span class="dot"></span><div><b>In review</b><span>PaycoreOS is reviewing the application.</span></div></li>
+                <li><span class="dot"></span><div><b>Submitted</b><span>The application has been submitted.</span></div></li>
+              </ol>
+            </section>
+            <div class="mock-stack">
+              <section class="mock-card">
+                <h4>How you take payments</h4>
+                <div class="mock-chips"><span class="mock-chip on">In person</span><span class="mock-chip on">Online</span><span class="mock-chip">Over the phone</span></div>
+              </section>
+              <section class="mock-card hide-sm">
+                <h4>Documents</h4>
+                <div class="mock-rows">
+                  <div class="mock-row">Government photo ID <span class="mock-check"></span></div>
+                  <div class="mock-row">Voided check or bank letter <span class="mock-check"></span></div>
+                </div>
+              </section>
+            </div>
+            <section class="mock-card hide-sm">
+              <h4>Dispute tools</h4>
+              <div class="mock-rows">
+                <div class="mock-row">Visa Order Insight <span class="mock-toggle on"></span></div>
+                <div class="mock-row">Mastercard Ethoca Alerts <span class="mock-toggle on"></span></div>
+              </div>
+            </section>
+            <section class="mock-card">
+              <h4>Application fee</h4>
+              <div class="mock-fee"><strong>$39</strong><span>Not collected yet</span></div>
+            </section>
+          </div>
+        </div>
       </div>
     </div>
-    <figure class="home-hero-figure">
-      <img src="/assets/home/home-hero.jpg" alt="A merchant at a counter taking a card payment with a handheld reader" width="1152" height="864">
-    </figure>
+    <div class="mock-float">
+      <div class="mock-screen"><small>Handheld</small><strong>Tap to pay</strong><div class="mock-nfc">${NFC}</div></div>
+      <div class="mock-keys"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>`;
+}
+
+function homePage(apply: (href: string) => string): string {
+  return `<header class="hero-home">
+    <div class="hero-home-copy">
+      <p class="hero-pill rise"><b>Since 2013</b><span>Merchant processing</span></p>
+      <h1 class="rise rise-1">Processing, point of sale, and dispute defense.</h1>
+      <p class="home-sub rise rise-2">For call centers, online stores, retailers, and restaurants. Already processing, just starting, or declined by a big bank.</p>
+      <div class="home-cta rise rise-3">
+        <a class="btn-p btn-lg" href="${esc(apply("/apply"))}">Apply ${ARROW}</a>
+        <a class="btn-s btn-lg" href="${esc(apply("/book"))}">Book an appointment</a>
+      </div>
+      <p class="home-fee rise rise-3">The application fee is $39.</p>
+    </div>
+    <div class="hero-visual rise rise-4">
+      ${portalIllustration()}
+      <p class="mock-caption">Illustration of the PaycoreOS merchant portal.</p>
+    </div>
+    <div class="hero-base"></div>
   </header>
-  <section class="home-section">
-    <h2>Choose the business</h2>
-    <div class="path-grid">
-      ${pathCard(apply("/call-centers"), "/assets/home/home-call-centers.jpg", "Call center agents wearing headsets", "Call centers", "Take card payments over the phone, with a virtual terminal and invoicing.")}
-      ${pathCard(apply("/ecommerce"), "/assets/home/home-ecommerce.jpg", "Boxes packed for an online store", "Online stores", "Add a gateway, checkout, and chargeback defense for the store.")}
-      ${pathCard(apply("/retail"), "/assets/home/home-retail.jpg", "Retail counter with folded goods and a card reader", "Retail", "Take cards at the counter, on a handheld, or with tap to pay.")}
-      ${pathCard(apply("/restaurants"), "/assets/home/home-restaurants.jpg", "Server holding a handheld card reader in a restaurant", "Restaurants", "Check out at the table or the counter with a handheld.")}
-      ${pathCard(apply("/dispute-defense"), "/assets/home/home-dispute.jpg", "Business owner reviewing dispute paperwork", "Dispute defense", "For a business that already accepts cards and wants dispute tools.")}
-      ${pathCard(apply("/declined"), "/assets/home/home-declined.jpg", "Shop owner holding a plain envelope", "Declined by a big bank", "A bank decline does not stop the PaycoreOS application.")}
+  <section class="section after-hero">
+    <div class="container">
+      <div class="section-head reveal"><h2>Choose the business</h2></div>
+      <div class="path-grid">
+        ${pathCard(apply("/call-centers"), "/assets/home/home-call-centers.jpg", "Call center agents wearing headsets", "Call centers", "Take card payments over the phone, with a virtual terminal and invoicing.")}
+        ${pathCard(apply("/ecommerce"), "/assets/home/home-ecommerce.jpg", "Boxes packed for an online store", "Online stores", "Add a gateway, checkout, and chargeback defense for the store.")}
+        ${pathCard(apply("/retail"), "/assets/home/home-retail.jpg", "Retail counter with folded goods and a card reader", "Retail", "Take cards at the counter, on a handheld, or with tap to pay.")}
+        ${pathCard(apply("/restaurants"), "/assets/home/home-restaurants.jpg", "Server holding a handheld card reader in a restaurant", "Restaurants", "Check out at the table or the counter with a handheld.")}
+        ${pathCard(apply("/dispute-defense"), "/assets/home/home-dispute.jpg", "Business owner reviewing dispute paperwork", "Dispute defense", "For a business that already accepts cards and wants dispute tools.")}
+        ${pathCard(apply("/declined"), "/assets/home/home-declined.jpg", "Shop owner holding a plain envelope", "Declined by a big bank", "A bank decline does not stop the PaycoreOS application.")}
+      </div>
+      <p class="home-also reveal"><span>Already processing? <a href="${esc(apply("/switching"))}">Bring your statement.</a></span> <span>New business? <a href="${esc(apply("/startups"))}">Open a first merchant account.</a></span></p>
     </div>
-    <p class="home-also">Already processing? <a href="${esc(apply("/switching"))}">Bring your statement.</a> New business? <a href="${esc(apply("/startups"))}">Open a first merchant account.</a></p>
   </section>
-  <section class="home-section home-products">
-    <h2>What you can add</h2>
-    <div class="product-list">
-      ${productBlock("/assets/home/home-take-payment.jpg", "Hand tapping a card on an unbranded reader", "Take the payment", apply("/services"), "Cards in person, online, and by phone. Bank payments, a virtual terminal, and payment links.")}
-      ${productBlock("/assets/home/home-bill-again.jpg", "Merchant sending an invoice from a phone", "Bill again", apply("/services"), "Send an invoice by email or text, bill on a schedule, and keep a card on file.")}
-      ${productBlock("/assets/home/home-pos.jpg", "Unbranded counter terminal and handheld reader", "In-person point of sale", apply("/retail"), "A counter terminal, a handheld, or tap to pay on a phone. A Clover terminal you already own can be connected.")}
-      ${productBlock("/assets/home/home-dispute.jpg", "Business owner reviewing dispute paperwork", "Dispute defense", apply("/dispute-defense"), "Visa and Mastercard dispute tools for a business that already accepts cards. This does not open a new processing account.")}
-      ${productBlock("/assets/home/home-gateways.jpg", "Person shopping on a laptop beside a bag", "Authorize.Net and NMI", apply("/services"), "PaycoreOS resells the Authorize.Net gateway and the NMI gateway for checkout and hosted payments.")}
+  <section class="section alt home-products">
+    <div class="container">
+      <div class="section-head reveal"><h2>What you can add</h2></div>
+      <div class="bento">
+        ${productBlock(VISUAL_TAKE, "mist", "Take the payment", apply("/services"), "Cards in person, online, and by phone. Bank payments, a virtual terminal, and payment links.", true)}
+        ${productBlock(VISUAL_BILL, "", "Bill again", apply("/services"), "Send an invoice by email or text, bill on a schedule, and keep a card on file.", true)}
+        ${productBlock(VISUAL_POS, "dark", "In-person point of sale", apply("/retail"), "A counter terminal, a handheld, or tap to pay on a phone. A Clover terminal you already own can be connected.")}
+        ${productBlock(VISUAL_DEFENSE, "lime", "Dispute defense", apply("/dispute-defense"), "Visa and Mastercard dispute tools for a business that already accepts cards. This does not open a new processing account.")}
+        ${productBlock(VISUAL_GATEWAY, "mist", "Authorize.Net and NMI", apply("/services"), "PaycoreOS resells the Authorize.Net gateway and the NMI gateway for checkout and hosted payments.")}
+      </div>
     </div>
-  </section>`;
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal"><h2>How it works</h2></div>
+      <ol class="step-list reveal">
+        <li><h3>Tell us how you take payments</h3><p>The form matches the business. You say what you sell and how the card is taken.</p></li>
+        <li><h3>We review the file</h3><p>Most underwriting decisions within 24–72 business hours. That is the usual pace. It is not a promise of approval.</p></li>
+        <li><h3>We call you</h3><p>PaycoreOS calls to go over the file. The call is about 20 minutes. <a href="${esc(apply("/book"))}">Book an appointment</a>.</p></li>
+      </ol>
+    </div>
+  </section>
+  ${ctaBand(apply, { title: "Start the application", applyHref: apply("/apply") })}`;
 }
 
 function options(list: readonly (readonly [string, string])[], selected: string): string {
@@ -378,60 +579,74 @@ export function contactMain(
     : "";
   const booked = url.searchParams.get("booked") === "1" || state.booked;
   const received = state.received
-    ? '<p class="ok" role="status">We saved your message. Email from this site is not being sent yet. If you need an answer now, call (407) 270-2502.</p>'
+    ? '<p class="ok" role="status">We saved your message. Email from this site is not being sent yet. If you need an answer sooner, <a href="/book">book an appointment</a>.</p>'
     : "";
   const bookedNote = booked ? '<p class="ok" role="status">PaycoreOS will call. The call is about 20 minutes.</p>' : "";
-  return `<article class="wrap">
-    <header class="page-head"><h1>Contact PaycoreOS</h1>
-    <p class="lede">Send one message. Choose a reason. If you want PaycoreOS to call about the file, pick that reason. To choose the time yourself, book an appointment.</p></header>
-    ${received}
-    ${bookedNote}
-    ${errors}
-    <form id="contact-form" class="stack-form" method="post" action="/contact">
-      <label>Name<input name="name" required autocomplete="name" value="${esc(values.name || "")}"></label>
-      <label>Email<input name="email" type="email" required autocomplete="email" value="${esc(values.email || "")}"></label>
-      <label>Phone<input name="phone" type="tel" autocomplete="tel" value="${esc(values.phone || "")}"${showCall ? " required" : ""}></label>
-      <label>Reason
-        <select name="topic" required>
-          <option value="">Choose</option>
-          ${options(CONTACT_TOPICS, values.topic || "")}
-        </select>
-      </label>
-      <fieldset id="call-fields" class="call-fields"${showCall ? "" : " hidden"}>
-        <label>What do you sell?
-          <select name="sells"${showCall ? " required" : ""}>
-            <option value="">Choose</option>
-            ${options(CALL_SELLS, values.sells || "")}
-          </select>
-        </label>
-        <label>Already taking cards, or did a bank decline the file?
-          <select name="card_status"${showCall ? " required" : ""}>
-            <option value="">Choose</option>
-            ${options(CALL_CARD, values.card_status || "")}
-          </select>
-        </label>
-        <label>Rough monthly card volume
-          <select name="monthly_volume"${showCall ? " required" : ""}>
-            <option value="">Choose</option>
-            ${options(CALL_VOLUME, values.monthly_volume || "")}
-          </select>
-        </label>
-      </fieldset>
-      <label>Message<span class="help">Required unless you are requesting a call.</span><textarea name="message"${showCall ? "" : " required"}>${esc(values.message || "")}</textarea></label>
-      <button class="btn-p" type="submit">${showCall ? "Request a call" : "Send message"}</button>
-    </form>
-    <section id="book" class="call-form">
-      <h2>Want a set time?</h2>
-      <p>Book an appointment and PaycoreOS will call at that time. The call is about 20 minutes.</p>
-      <p><a class="btn-s" href="/book">Book a time</a></p>
-    </section>
-    <div class="contact-facts">
-      <p><span class="k">Phone</span><br><a href="tel:${PHONE_TEL}">${PHONE_DISPLAY}</a></p>
-      <p><span class="k">Email</span><br><a href="mailto:${EMAIL}">${EMAIL}</a></p>
-      <p><span class="k">Address</span><br>PaycoreOS, a DBA of Telecom Elite, Inc.<br>${ADDRESS}</p>
+  return `${pageHero({
+    eyebrow: "Contact",
+    h1: "Contact PaycoreOS",
+    lede: "Send one message. Choose a reason. If you want PaycoreOS to call about the file, pick that reason. To choose the time yourself, book an appointment.",
+  })}
+  <section class="section">
+    <div class="container contact-grid">
+      <div class="form-card">
+        <h2>Send a message</h2>
+        ${received}
+        ${bookedNote}
+        ${errors}
+        <form id="contact-form" class="stack-form" method="post" action="/contact">
+          <div class="form-row">
+            <label>Name<input name="name" required autocomplete="name" value="${esc(values.name || "")}"></label>
+            <label>Email<input name="email" type="email" required autocomplete="email" value="${esc(values.email || "")}"></label>
+          </div>
+          <div class="form-row">
+            <label>Phone<input name="phone" type="tel" autocomplete="tel" value="${esc(values.phone || "")}"${showCall ? " required" : ""}></label>
+            <label>Reason
+              <select name="topic" required>
+                <option value="">Choose</option>
+                ${options(CONTACT_TOPICS, values.topic || "")}
+              </select>
+            </label>
+          </div>
+          <fieldset id="call-fields" class="call-fields"${showCall ? "" : " hidden"}>
+            <label>What do you sell?
+              <select name="sells"${showCall ? " required" : ""}>
+                <option value="">Choose</option>
+                ${options(CALL_SELLS, values.sells || "")}
+              </select>
+            </label>
+            <label>Already taking cards, or did a bank decline the file?
+              <select name="card_status"${showCall ? " required" : ""}>
+                <option value="">Choose</option>
+                ${options(CALL_CARD, values.card_status || "")}
+              </select>
+            </label>
+            <label>Rough monthly card volume
+              <select name="monthly_volume"${showCall ? " required" : ""}>
+                <option value="">Choose</option>
+                ${options(CALL_VOLUME, values.monthly_volume || "")}
+              </select>
+            </label>
+          </fieldset>
+          <label>Message<span class="help">Required unless you are requesting a call.</span><textarea name="message"${showCall ? "" : " required"}>${esc(values.message || "")}</textarea></label>
+          <div><button class="btn-p btn-lg" type="submit">${showCall ? "Request a call" : "Send message"}</button></div>
+        </form>
+      </div>
+      <aside class="contact-side">
+        <section id="book" class="book-card">
+          <h2>Want a set time?</h2>
+          <p>Book an appointment and PaycoreOS will call at that time. The call is about 20 minutes.</p>
+          <a class="btn-p btn-lg" href="/book">Book an appointment ${ARROW}</a>
+        </section>
+        <div class="contact-facts">
+          <div class="contact-phone"><p class="k">Phone</p><a href="tel:${PHONE_TEL}">${PHONE_DISPLAY}</a></div>
+          <div><p class="k">Email</p><a href="mailto:${EMAIL}">${EMAIL}</a></div>
+          <div><p class="k">Address</p><span>${COMPANY}<br>${ADDRESS}</span></div>
+        </div>
+      </aside>
     </div>
-    <script src="/contact.js" defer></script>
-  </article>`;
+  </section>
+  <script src="/contact.js" defer></script>`;
 }
 
 export function seoOrThrow(path: string): PageSeo {
