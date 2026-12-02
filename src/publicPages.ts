@@ -24,6 +24,20 @@ function ctaBand(apply: (href: string) => string, opts: { title: string; applyHr
   </section>`;
 }
 
+function storyRows(html: string): string {
+  return html
+    .split(/(?=<h2[\s>])/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block) => {
+      const m = block.match(/^(<h2[^>]*>[\s\S]*?<\/h2>)([\s\S]*)$/);
+      return m
+        ? `<div class="story-row reveal">${m[1]}<div class="story-body">${m[2]}</div></div>`
+        : `<div class="story-row reveal"><div></div><div class="story-body">${block}</div></div>`;
+    })
+    .join("");
+}
+
 function offerPage(
   apply: (href: string) => string,
   opts: { h1: string; sub: string; applyHref: string; image: string; alt: string; painTitle: string; pain: string; story: string; boarding?: boolean },
@@ -71,7 +85,7 @@ function offerPage(
     </div>
   </section>
   <section class="section land-story">
-    <div class="container story reveal">${opts.story}</div>
+    <div class="container story">${storyRows(opts.story)}</div>
   </section>
   ${ctaBand(apply, { title: "Start the application", applyHref: opts.applyHref })}`;
 }
