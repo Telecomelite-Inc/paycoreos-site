@@ -324,7 +324,7 @@ const STEPS = [
   { title: "Business info", note: "Business type and identity" },
   { title: "Owner info", note: "Contact, photo ID, and portal login" },
   { title: "Processing details", note: "How you take payments, and documents" },
-  { title: "Review & submit", note: "Check the answers, then submit" },
+  { title: "Review &amp; submit", note: "Check the answers, then submit" },
 ];
 
 const CATEGORY_NOTES: Record<string, string> = {
@@ -483,7 +483,7 @@ function applyMain(input: {
         ${stepNav(3)}
       </section>
       <section class="step-panel" data-step="4" aria-label="Step 4 of 4: ${STEPS[3].title}">
-        ${stepHead(4, "Review & submit", "Check your answers. Use Edit to change a step.")}
+        ${stepHead(4, "Review &amp; submit", "Check your answers. Use Edit to change a step.")}
         <div class="review" data-review></div>
         ${feeBox()}
         <p>Submitting saves the application. It does not pay the $39 fee. The fee is not collected until the fee account is ready.</p>
