@@ -46,6 +46,11 @@ const FOOTER_COLUMNS: [string, [string, string][]][] = [
 
 const CHEVRON = `<svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+const HEAD_ASSETS = `<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">`;
+
 export const ARROW = `<svg class="arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 export function layout(opts: {
@@ -83,11 +88,8 @@ export function layout(opts: {
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${SITE_ORIGIN}/assets/logo.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css">
+${HEAD_ASSETS}
+<link rel="preload" href="/assets/fonts/inter-tight-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 ${ld}
 </head>
 <body data-site="paycoreos" data-fee-payments="off"${event} data-paycore-path="${esc(opts.seo.path)}"${vertical}${also}>
@@ -217,8 +219,7 @@ export function appShell(opts: { title: string; hostname: string; path: string; 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(opts.title)}</title>
 <meta name="robots" content="${esc(robotsFor(opts.hostname, opts.path))}">
-<link rel="icon" href="/assets/logo.png">
-<link rel="stylesheet" href="/styles.css">
+${HEAD_ASSETS}
 </head>
 <body data-site="paycoreos" data-fee-payments="off" class="app-body">
 <header class="app-bar">

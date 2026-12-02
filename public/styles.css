@@ -1,4 +1,9 @@
 /* PaycoreOS design system: dark navy header and heroes, light content sections. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("/assets/fonts/inter-latin-var.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 500 600; font-display: swap; src: url("/assets/fonts/inter-tight-latin-var.woff2") format("woff2"); }
+/* Metric-matched fallbacks keep text from jumping when the web fonts arrive. */
+@font-face { font-family: "Inter Fallback"; src: local("Arial"), local("Helvetica"), local("Liberation Sans"); size-adjust: 107%; ascent-override: 90.5%; descent-override: 22.5%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Tight Fallback"; src: local("Arial"), local("Helvetica"), local("Liberation Sans"); size-adjust: 99%; ascent-override: 97.5%; descent-override: 24.3%; line-gap-override: 0%; }
 :root {
   --ink: #08131b;
   --navy: #0c1d28;
@@ -32,8 +37,8 @@
   --shadow-lg: 0 40px 80px -30px rgba(0, 0, 0, 0.6);
   --container: 1200px;
   --gutter: clamp(20px, 5vw, 40px);
-  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --display: "Inter Tight", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font: Inter, "Inter Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Inter Tight", "Inter Tight Fallback", Inter, ui-sans-serif, system-ui, sans-serif;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -136,9 +141,7 @@ p { margin: 0 0 1em; }
 /* Header */
 .site-header {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(8, 19, 27, 0.97);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
-  backdrop-filter: saturate(160%) blur(14px);
+  background: var(--ink);
   border-bottom: 1px solid transparent;
   transition: border-color 0.2s, background-color 0.2s;
 }
@@ -197,7 +200,7 @@ html:not(.js-nav) .has-menu:focus-within .mega { display: grid; }
     padding: 20px var(--gutter) 40px; overflow-y: auto;
     background: var(--ink);
   }
-  .menu-open .site-menu { display: flex; }
+  .menu-open .site-menu { display: flex; animation: menu-in 0.22s var(--ease); }
   .nav-links { flex-direction: column; align-items: stretch; margin: 0; gap: 2px; }
   .nav-link { width: 100%; justify-content: space-between; padding: 14px 4px; font-size: 1.1rem; border-radius: 0; border-bottom: 1px solid var(--line-dark); opacity: 1; }
   .nav-link:hover, .has-menu.open > .nav-link { background: none; }
@@ -289,12 +292,16 @@ html:not(.js-nav) .has-menu:focus-within .mega { display: grid; }
 .rise-2 { animation-delay: 0.14s; }
 .rise-3 { animation-delay: 0.22s; }
 .rise-4 { animation-delay: 0.34s; }
+/* Transform only: the hero photo is the LCP element, so it must never start transparent. */
+.settle { animation: settle 1s var(--ease) both; }
+@keyframes settle { from { transform: translateY(14px) scale(0.985); } to { transform: none; } }
 .js-reveal .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
 .js-reveal .reveal.in { opacity: 1; transform: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(3%, 2%, 0) scale(1.06); } }
 @keyframes pop { from { opacity: 0; transform: translateX(-50%) translateY(-4px); } to { opacity: 1; transform: translateX(-50%); } }
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(166, 226, 126, 0.55); } 50% { box-shadow: 0 0 0 6px rgba(166, 226, 126, 0); } }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @keyframes float { from { transform: translateY(0); } to { transform: translateY(-10px); } }
 
 /* Portal illustration (hero) */
@@ -797,6 +804,7 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .js-reveal .reveal { opacity: 1; transform: none; }
+  .btn-p:hover, .path-card:hover, .product:hover, .card:hover, .path-card:hover .path-media img { transform: none; }
 }
 
 /* Small utilities (inline styles are blocked by the CSP) */

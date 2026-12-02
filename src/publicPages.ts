@@ -3,8 +3,9 @@ import { ARROW, pageHero } from "./layout";
 import { pageSeo, type PageSeo } from "./seo";
 import { categoryLabel, COMPANY, EMAIL, esc, feeBox, LOCALITY, PHONE_DISPLAY, PHONE_TEL, STREET } from "./util";
 
-function webp(src: string): string {
-  return src.replace(/\.jpg$/, ".webp");
+function picture(src: string, sizes: string): string {
+  const small = src.replace(/\.webp$/, "-480.webp");
+  return `src="${esc(src)}" srcset="${esc(small)} 480w, ${esc(src)} 960w" sizes="${sizes}"`;
 }
 
 function ctaBand(apply: (href: string) => string, opts: { title: string; applyHref: string; fee?: boolean }): string {
@@ -45,8 +46,8 @@ function offerPage(
         </div>
         <p class="home-fee rise rise-3"><a href="${esc(apply("/application-fee"))}">The application fee is $39.</a></p>
       </div>
-      <figure class="land-figure rise rise-2">
-        <img src="${esc(webp(opts.image))}" alt="${esc(opts.alt)}" width="960" height="720" fetchpriority="high">
+      <figure class="land-figure settle">
+        <img ${picture(opts.image, "(max-width: 999px) 92vw, 560px")} alt="${esc(opts.alt)}" width="960" height="720" fetchpriority="high">
       </figure>
     </div>
   </header>
@@ -127,7 +128,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Card-not-present processing for call centers",
         sub: "For a floor that takes the card over the phone, not at a counter.",
         applyHref: apply("/apply?vertical=call-centers"),
-        image: "/assets/home/home-call-centers.jpg",
+        image: "/assets/home/home-call-centers.webp",
         alt: "Call center agents wearing headsets",
         painTitle: "The card is on the phone",
         pain: `<p>The agent needs a virtual terminal, an invoice, or a payment link while the caller is still on the line. A counter swipe account is the wrong file for that.</p>`,
@@ -147,7 +148,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Gateway, checkout, and chargeback defense for online stores",
         sub: "For a store that takes the card on the website, and wants a dispute tool before the chargeback.",
         applyHref: apply("/apply?vertical=ecommerce"),
-        image: "/assets/home/home-ecommerce.jpg",
+        image: "/assets/home/home-ecommerce.webp",
         alt: "Boxes packed for an online store",
         painTitle: "Checkout, then the chargeback",
         pain: `<p>The store needs a gateway or hosted checkout, and a way to answer an order the cardholder does not recognize. Recurring billing is on the same form if you bill again.</p>`,
@@ -162,7 +163,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "In-person processing and POS for retail",
         sub: "For a counter, a handheld, or tap to pay on the floor.",
         applyHref: apply("/apply?vertical=retail"),
-        image: "/assets/home/home-retail.jpg",
+        image: "/assets/home/home-retail.webp",
         alt: "Retail counter with folded goods and a card reader",
         painTitle: "The line at the counter",
         pain: `<p>The card is taken where the goods are. A counter terminal, a handheld, or tap to pay on a phone. Phone or online can be added if you also sell that way.</p>`,
@@ -175,7 +176,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Restaurant processing and handheld checkout",
         sub: "For a table or a counter, where the card is taken next to the guest.",
         applyHref: apply("/apply?vertical=restaurants"),
-        image: "/assets/home/home-restaurants.jpg",
+        image: "/assets/home/home-restaurants.webp",
         alt: "Server holding a handheld card reader in a restaurant",
         painTitle: "Checkout where the guest is sitting",
         pain: `<p>A handheld at the table, or a terminal at the counter. The same application as every other business. You say how the card is taken.</p>`,
@@ -187,7 +188,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Already processing? Bring your statement.",
         sub: "For a call center, online store, retailer, or restaurant that already accepts cards.",
         applyHref: apply("/apply?buyer=existing"),
-        image: "/assets/home/home-take-payment.jpg",
+        image: "/assets/home/home-take-payment.webp",
         alt: "Hand tapping a card on an unbranded reader",
         painTitle: "The statement is the file",
         pain: `<p>Bring the processing statement with the application. PaycoreOS reads it with the rest of the file. This page does not quote a processing rate.</p>`,
@@ -203,7 +204,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Declined by a big bank?",
         sub: "PaycoreOS still submits the application. Most underwriting decisions within 24–72 business hours. That is not a promise of approval.",
         applyHref: apply("/apply?declined=1"),
-        image: "/assets/home/home-declined.jpg",
+        image: "/assets/home/home-declined.webp",
         alt: "Shop owner holding a plain envelope",
         painTitle: "The bank said no",
         pain: `<p>A decline from a big bank does not close the PaycoreOS application. You still choose the business. The form asks which bank, and you may upload the notice. The notice is optional. That is not a promise of approval.</p>`,
@@ -222,7 +223,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "First merchant account for a new business",
         sub: "For a call center, online store, retailer, or restaurant that has not taken cards yet.",
         applyHref: apply("/apply?buyer=first"),
-        image: "/assets/home/home-pos.jpg",
+        image: "/assets/home/home-pos.webp",
         alt: "Unbranded counter terminal and handheld reader",
         painTitle: "No processing statements yet",
         pain: `<p>A first account still needs a legal entity, a business bank account, and an owner ID. You do not need card statements if you have never accepted cards. The fee is not an approval.</p>`,
@@ -244,7 +245,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Dispute defense for businesses that already accept cards",
         sub: "For a business that already accepts cards and wants Visa and Mastercard dispute tools. This does not open a new processing account.",
         applyHref: apply("/apply?category=dispute-defense"),
-        image: "/assets/home/home-dispute.jpg",
+        image: "/assets/home/home-dispute.webp",
         alt: "Business owner reviewing dispute paperwork",
         painTitle: "The chargeback on cards you already take",
         pain: `<p>This file is for dispute tools on the account you already have. It asks for the MID and the CAID. It does not open a processing account, and it does not tell you which company enrolls the tools.</p>`,
@@ -379,7 +380,7 @@ function aboutPage(apply: (href: string) => string): string {
 
 function pathCard(href: string, src: string, alt: string, title: string, benefit: string): string {
   return `<a class="path-card reveal" href="${esc(href)}">
-    <div class="path-media"><img src="${esc(webp(src))}" alt="${esc(alt)}" width="960" height="720" loading="lazy" decoding="async"></div>
+    <div class="path-media"><img ${picture(src, "(max-width: 720px) 112px, (max-width: 999px) 46vw, 380px")} alt="${esc(alt)}" width="960" height="720" loading="lazy" decoding="async"></div>
     <div class="path-body">
       <h3>${esc(title)} ${ARROW}</h3>
       <p>${esc(benefit)}</p>
@@ -527,12 +528,12 @@ function homePage(apply: (href: string) => string): string {
     <div class="container">
       <div class="section-head reveal"><h2>Choose the business</h2></div>
       <div class="path-grid">
-        ${pathCard(apply("/call-centers"), "/assets/home/home-call-centers.jpg", "Call center agents wearing headsets", "Call centers", "Take card payments over the phone, with a virtual terminal and invoicing.")}
-        ${pathCard(apply("/ecommerce"), "/assets/home/home-ecommerce.jpg", "Boxes packed for an online store", "Online stores", "Add a gateway, checkout, and chargeback defense for the store.")}
-        ${pathCard(apply("/retail"), "/assets/home/home-retail.jpg", "Retail counter with folded goods and a card reader", "Retail", "Take cards at the counter, on a handheld, or with tap to pay.")}
-        ${pathCard(apply("/restaurants"), "/assets/home/home-restaurants.jpg", "Server holding a handheld card reader in a restaurant", "Restaurants", "Check out at the table or the counter with a handheld.")}
-        ${pathCard(apply("/dispute-defense"), "/assets/home/home-dispute.jpg", "Business owner reviewing dispute paperwork", "Dispute defense", "For a business that already accepts cards and wants dispute tools.")}
-        ${pathCard(apply("/declined"), "/assets/home/home-declined.jpg", "Shop owner holding a plain envelope", "Declined by a big bank", "A bank decline does not stop the PaycoreOS application.")}
+        ${pathCard(apply("/call-centers"), "/assets/home/home-call-centers.webp", "Call center agents wearing headsets", "Call centers", "Take card payments over the phone, with a virtual terminal and invoicing.")}
+        ${pathCard(apply("/ecommerce"), "/assets/home/home-ecommerce.webp", "Boxes packed for an online store", "Online stores", "Add a gateway, checkout, and chargeback defense for the store.")}
+        ${pathCard(apply("/retail"), "/assets/home/home-retail.webp", "Retail counter with folded goods and a card reader", "Retail", "Take cards at the counter, on a handheld, or with tap to pay.")}
+        ${pathCard(apply("/restaurants"), "/assets/home/home-restaurants.webp", "Server holding a handheld card reader in a restaurant", "Restaurants", "Check out at the table or the counter with a handheld.")}
+        ${pathCard(apply("/dispute-defense"), "/assets/home/home-dispute.webp", "Business owner reviewing dispute paperwork", "Dispute defense", "For a business that already accepts cards and wants dispute tools.")}
+        ${pathCard(apply("/declined"), "/assets/home/home-declined.webp", "Shop owner holding a plain envelope", "Declined by a big bank", "A bank decline does not stop the PaycoreOS application.")}
       </div>
       <p class="home-also reveal"><span>Already processing? <a href="${esc(apply("/switching"))}">Bring your statement.</a></span> <span>New business? <a href="${esc(apply("/startups"))}">Open a first merchant account.</a></span></p>
     </div>

@@ -15,12 +15,40 @@
     });
   }
 
+  var menu = document.getElementById("site-menu");
+  function setMenu(open, refocus) {
+    if (!header || !toggle) return;
+    header.classList.toggle("menu-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    root.classList.toggle("menu-locked", open);
+    if (open && menu) {
+      var first = menu.querySelector("a, button");
+      if (first) first.focus();
+    } else if (refocus) {
+      toggle.focus();
+    }
+  }
+
   if (header && toggle) {
     toggle.addEventListener("click", function () {
-      var open = !header.classList.contains("menu-open");
-      header.classList.toggle("menu-open", open);
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      root.classList.toggle("menu-locked", open);
+      setMenu(!header.classList.contains("menu-open"), false);
+    });
+    if (menu) {
+      menu.addEventListener("click", function (event) {
+        if (event.target.closest("a")) setMenu(false, false);
+      });
+    }
+    header.addEventListener("keydown", function (event) {
+      if (event.key !== "Tab" || !header.classList.contains("menu-open")) return;
+      var items = Array.prototype.filter.call(header.querySelectorAll("a, button"), function (el) { return el.offsetParent !== null; });
+      if (!items.length) return;
+      var firstItem = items[0];
+      var lastItem = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === firstItem) { event.preventDefault(); lastItem.focus(); }
+      else if (!event.shiftKey && document.activeElement === lastItem) { event.preventDefault(); firstItem.focus(); }
+    });
+    window.matchMedia("(min-width: 1000px)").addEventListener("change", function (mq) {
+      if (mq.matches) setMenu(false, false);
     });
   }
 
@@ -46,12 +74,7 @@
     var open = document.querySelector(".has-menu.open .nav-disclosure");
     closeMenus();
     if (open) open.focus();
-    if (header && header.classList.contains("menu-open") && toggle) {
-      header.classList.remove("menu-open");
-      toggle.setAttribute("aria-expanded", "false");
-      root.classList.remove("menu-locked");
-      toggle.focus();
-    }
+    if (header && header.classList.contains("menu-open")) setMenu(false, true);
   });
 
   if (header) {
