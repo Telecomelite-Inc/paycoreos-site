@@ -108,7 +108,7 @@ export const PAGES: PageSeo[] = [
     path: "/book",
     title: "Book an appointment | PaycoreOS",
     description:
-      "Book an appointment for a PaycoreOS call. Pick an open time. The call is about 20 minutes. The $39 application fee is not charged on this page.",
+      "Book an appointment with PaycoreOS. Pick an open time on the Google Calendar booking page. The $39 application fee is not charged on this page.",
     h1: "Book an appointment with PaycoreOS",
   },
   {

@@ -4,16 +4,9 @@
 // (/privacy, /terms, /application-fee) go live only once the LLC is registered.
 export const COMPANY = "PaycoreOS LLC";
 
-// TODO(MISSING): Ryan's Google Calendar appointment-schedule link
-// (Google Calendar > Appointment schedule > Share > Website embed > Inline, copy the
-// https://calendar.google.com/calendar/appointments/schedules/... src). A
-// https://calendar.app.google/... share link also works. The CSP frame-src in
-// src/index.ts allows both hosts. Until this is a real link, /book shows a placeholder.
-export const BOOKING_URL = "TODO_GOOGLE_CALENDAR_APPOINTMENT_SCHEDULE_URL";
-
-export function bookingConfigured(): boolean {
-  return /^https:\/\/(calendar\.google\.com|calendar\.app\.google)\//.test(BOOKING_URL);
-}
+// Ryan's Google Calendar "all booking pages" share link. /book opens it in a new tab:
+// the short link answers with X-Frame-Options: SAMEORIGIN, so Safari refuses to frame it.
+export const BOOKING_URL = "https://calendar.app.google/Lwcvrj17m8RUbNB89";
 
 // Ryan's Google Voice number. Shown only on /contact.
 export const PHONE_DISPLAY = "(407) 270-2502";

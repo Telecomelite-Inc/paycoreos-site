@@ -635,7 +635,7 @@ export function contactMain(
       <aside class="contact-side">
         <section id="book" class="book-card">
           <h2>Want a set time?</h2>
-          <p>Book an appointment and PaycoreOS will call at that time. The call is about 20 minutes.</p>
+          <p>Book an appointment and pick an open time on the PaycoreOS booking page.</p>
           <a class="btn-p btn-lg" href="/book">Book an appointment ${ARROW}</a>
         </section>
         <div class="contact-facts">

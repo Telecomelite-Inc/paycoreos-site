@@ -391,16 +391,14 @@ if (declinedSubmit.status !== 303) {
 
 const bookPage = html["/book"];
 if (!bookPage.includes("Book an appointment with PaycoreOS")) fail("book page heading");
-const bookFrame = bookPage.match(/<iframe[^>]*src="([^"]+)"/);
-if (bookFrame) {
-  if (!/^https:\/\/(calendar\.google\.com|calendar\.app\.google)\//.test(bookFrame[1])) fail("book page embeds something other than Google Calendar");
-} else {
-  if (!bookPage.includes('data-placeholder="BOOKING_URL"')) fail("book page missing the BOOKING_URL placeholder");
-  if (!bookPage.includes('href="/contact"')) fail("book placeholder should point to the contact form");
-}
+const bookLink = bookPage.match(/<a[^>]*data-booking-link[^>]*>/)?.[0] || "";
+if (!bookLink.includes('href="https://calendar.app.google/Lwcvrj17m8RUbNB89"')) fail("book page missing the Google Calendar booking link");
+if (!bookLink.includes('target="_blank"') || !bookLink.includes("noopener")) fail("booking link should open in a new tab with noopener");
+if (/<iframe/i.test(bookPage)) fail("book page should not frame the booking link (Safari refuses it)");
+if (/data-placeholder|TODO|todo-note/.test(bookPage)) fail("book page still shows the placeholder");
 if (/calendly/i.test(bookPage)) fail("book page uses Calendly");
 const bookCsp = (await fetch(base + "/book")).headers.get("content-security-policy") || "";
-if (!bookCsp.includes("frame-src https://calendar.google.com")) fail("CSP does not allow the Google Calendar embed");
+if (bookCsp.includes("frame-src")) fail("CSP still allows frames that are no longer used");
 {
   const adminForm = new FormData();
   adminForm.set("email", "admin@paycoreos.com");

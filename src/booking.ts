@@ -1,9 +1,9 @@
 import type { Context } from "hono";
-import { appShell, ARROW, layout, pageHero } from "./layout";
+import { appShell, layout, pageHero } from "./layout";
 import { queueEmail } from "./mail";
 import { pageSeo } from "./seo";
 import type { Env, SessionUser } from "./types";
-import { BOOKING_URL, bookingConfigured, cleanText, EMAIL, esc, formatWhen, newId, nowIso } from "./util";
+import { BOOKING_URL, cleanText, EMAIL, esc, formatWhen, newId, nowIso } from "./util";
 
 type Ctx = Context<{ Bindings: Env; Variables: { user: SessionUser | null } }>;
 
@@ -331,10 +331,28 @@ async function pushWebhook(env: Env, row: BookingRow): Promise<{ status: string;
   }
 }
 
-function embedUrl(): string {
-  const url = new URL(BOOKING_URL);
-  if (url.hostname === "calendar.google.com" && !url.searchParams.has("gv")) url.searchParams.set("gv", "true");
-  return url.toString();
+const EXTERNAL = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M7 4H4.5A1.5 1.5 0 0 0 3 5.5v8A1.5 1.5 0 0 0 4.5 15h8a1.5 1.5 0 0 0 1.5-1.5V11M10 3h5v5M15 3 8 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function bookingCard(): string {
+  const days = ["M", "T", "W", "T", "F"];
+  const open = [[1, 3], [0, 2, 3], [1], [0, 1, 3], [2]];
+  const calendar = days
+    .map((d, i) => `<div class="bc-day"><b>${d}</b>${[0, 1, 2, 3].map((n) => `<i${open[i].includes(n) ? ' class="on"' : ""}></i>`).join("")}</div>`)
+    .join("");
+  const display = BOOKING_URL.replace(/^https:\/\//, "");
+  return `<div class="book-launch">
+        <div class="bl-body">
+          <p class="eyebrow">Google Calendar</p>
+          <h2>Pick a time that works for you</h2>
+          <p>The PaycoreOS booking page opens in a new tab. Choose an appointment type and an open time, then confirm. Google Calendar sends the confirmation by email.</p>
+          <a class="btn-p btn-lg" href="${esc(BOOKING_URL)}" target="_blank" rel="noopener noreferrer" data-booking-link>Book an appointment ${EXTERNAL}<span class="sr-only"> (opens in a new tab)</span></a>
+          <p class="bl-link">Or open the link directly:<br><a href="${esc(BOOKING_URL)}" target="_blank" rel="noopener noreferrer">${esc(display)}<span class="sr-only"> (opens in a new tab)</span></a></p>
+        </div>
+        <div class="bl-visual" aria-hidden="true">
+          <div class="bc-head"><span></span><span></span><span></span></div>
+          <div class="bc-grid">${calendar}</div>
+        </div>
+      </div>`;
 }
 
 export async function bookPage(c: Ctx, state?: { errors?: string[]; values?: Record<string, string> }): Promise<Response> {
@@ -342,36 +360,23 @@ export async function bookPage(c: Ctx, state?: { errors?: string[]; values?: Rec
   const errors = state?.errors?.length
     ? `<div class="errors" role="alert"><p>That time could not be saved.</p><ul>${state.errors.map((item) => `<li>${esc(item)}</li>`).join("")}</ul></div>`
     : "";
-  const production = url.hostname === "paycoreos.com" || url.hostname === "www.paycoreos.com";
-  const scheduler = bookingConfigured()
-    ? `<div class="book-frame">
-        <iframe src="${esc(embedUrl())}" title="Book an appointment with PaycoreOS (Google Calendar)" loading="lazy"></iframe>
-      </div>
-      <p class="note"><a href="${esc(BOOKING_URL)}" target="_blank" rel="noopener">Open the booking page in a new tab</a> if the calendar does not load.</p>`
-    : `<!-- TODO(MISSING): set BOOKING_URL in src/config.ts to the Google Calendar appointment schedule link. -->
-      <div class="book-frame book-placeholder" data-placeholder="BOOKING_URL">
-        <div class="cal-skeleton" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i${[1, 3, 4, 8, 10, 11].includes(i) ? ' class="on"' : ""}></i>`).join("")}</div>
-        <h2>Online booking is being connected</h2>
-        <p>The appointment calendar is not live yet. Send a message and PaycoreOS will call to set a time.</p>
-        <a class="btn-p" href="/contact">Send a message ${ARROW}</a>
-        ${production ? "" : `<p class="todo-note"><strong>Placeholder.</strong> Set <code>BOOKING_URL</code> in <code>src/config.ts</code> to the Google Calendar appointment schedule link. This note is hidden on paycoreos.com.</p>`}
-      </div>`;
   const main = `${pageHero({
     eyebrow: "Book an appointment",
     h1: "Book an appointment with PaycoreOS",
-    lede: "Pick an open time. PaycoreOS will call then. The call is about 20 minutes. This page does not submit an application, and it does not charge the $39 fee.",
+    lede: "Pick an open time on the PaycoreOS booking page in Google Calendar. This page does not submit an application, and it does not charge the $39 fee.",
   })}
   <section class="section">
     <div class="container book-layout">
       <div>
         ${errors}
-        ${scheduler}
+        ${bookingCard()}
       </div>
       <aside class="side-card">
         <h2>What to expect</h2>
         <ul class="facts-list">
-          <li>PaycoreOS calls at the time you pick.</li>
-          <li>The call is about 20 minutes.</li>
+          <li>The booking page opens in Google Calendar, in a new tab.</li>
+          <li>Each appointment type shows how long it runs and how you meet.</li>
+          <li>Google Calendar emails the confirmation.</li>
           <li>Booking does not submit an application and does not charge the $39 fee.</li>
         </ul>
         <p class="after-actions">Want to write instead? <a href="/contact">Contact PaycoreOS</a>. Ready to apply? <a href="/apply">Start the application</a>.</p>
@@ -601,7 +606,7 @@ export async function bookingsAdmin(c: Ctx, error = ""): Promise<Response> {
   const slotOptions = SLOT_CHOICES.map((n) => `<option value="${n}"${n === settings.slotMinutes ? " selected" : ""}>${n} minutes</option>`).join("");
   const body = `<h1>Bookings</h1>
     ${error ? `<p class="errors" role="alert">${esc(error)}</p>` : ""}
-    <p class="ok">The public <a href="/book">/book</a> page now embeds the Google Calendar appointment schedule set in <code>BOOKING_URL</code> (src/config.ts). The weekly hours below no longer drive the public page; this list keeps appointments saved before that change.</p>
+    <p class="ok">The public <a href="/book">/book</a> page now links to the Google Calendar booking page set in <code>BOOKING_URL</code> (src/config.ts). The weekly hours below no longer drive the public page; this list keeps appointments saved before that change.</p>
     <p class="help">Public times come from the weekly hours below. The first setup is Monday through Friday, 9:00 a.m. to 5:00 p.m. Eastern, in 30-minute slots, with 4 hours' notice and 14 days ahead. Confirm or change that before customers rely on it. The CRM webhook is off until you turn it on. There is no Twilio connection in this app.</p>
     <h2>Saved appointments</h2>
     <table><thead><tr><th>When</th><th>Who</th><th>Topic</th><th>TCPA</th><th>Recording</th><th>Webhook</th><th></th></tr></thead>

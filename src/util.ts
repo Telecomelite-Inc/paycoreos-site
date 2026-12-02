@@ -53,7 +53,7 @@ export function paymentsEnabled(env: { FEE_PAYMENTS_ENABLED?: string }): boolean
 
 import { ADDRESS, COMPANY, EMAIL } from "./config";
 
-export { ADDRESS, BOOKING_URL, bookingConfigured, CITY, COMPANY, EMAIL, LOCALITY, PHONE_DISPLAY, PHONE_TEL, POSTAL_CODE, REGION, STREET } from "./config";
+export { ADDRESS, BOOKING_URL, CITY, COMPANY, EMAIL, LOCALITY, PHONE_DISPLAY, PHONE_TEL, POSTAL_CODE, REGION, STREET } from "./config";
 
 export const FEE_CENTS = 3900;
 export const SITE_ORIGIN = "https://paycoreos.com";

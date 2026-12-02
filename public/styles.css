@@ -539,8 +539,6 @@ article.prose.wrap { padding-block: clamp(56px, 7vw, 96px); }
 .ok { background: var(--green-soft); border: 1px solid #cfe5c8; color: #173f22; padding: 14px 18px; border-radius: var(--radius-sm); }
 .legal-note { background: #faf7ee; border: 1px solid #ece2c4; border-radius: var(--radius-sm); padding: 14px 16px; margin: 8px 0; max-width: 42rem; }
 .legal-note p { margin: 0 0 10px; }
-.todo-note { border: 2px dashed #d4a72c; background: #fffbea; color: #5a4300; border-radius: var(--radius-sm); padding: 14px 16px; font-size: 0.92rem; }
-.todo-note code { background: rgba(0, 0, 0, 0.06); padding: 1px 6px; border-radius: 6px; }
 
 /* Forms */
 .stack-form, .chooser { display: grid; gap: 16px; max-width: 42rem; }
@@ -601,14 +599,23 @@ fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
 
 /* Booking page */
 .book-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(24px, 4vw, 40px); align-items: start; }
-.book-frame { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
-.book-frame iframe { display: block; width: 100%; height: 760px; border: 0; }
-.book-placeholder { padding: clamp(28px, 5vw, 56px); display: grid; gap: 16px; justify-items: start; }
-.book-placeholder h2 { font-size: 1.6rem; margin: 0; font-weight: 600; letter-spacing: -0.02em; }
-.book-placeholder p { color: var(--body); margin: 0; }
-.cal-skeleton { width: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 8px 0; }
-.cal-skeleton i { aspect-ratio: 1; border-radius: 10px; background: var(--surface); }
-.cal-skeleton i.on { background: var(--green-soft); border: 1px solid #cfe5c8; }
+.book-launch { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(24px, 4vw, 48px); align-items: center; background: var(--ink); color: var(--on-dark); border-radius: var(--radius-lg); padding: clamp(28px, 5vw, 56px); box-shadow: var(--shadow); --focus: var(--lime); }
+.book-launch::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 80% at 100% 0%, rgba(166, 226, 126, 0.2), transparent 65%), radial-gradient(60% 70% at 0% 100%, rgba(29, 78, 92, 0.55), transparent 70%); }
+.book-launch .eyebrow { color: var(--lime); }
+.book-launch h2 { color: #fff; font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.12; margin: 6px 0 14px; font-weight: 600; letter-spacing: -0.025em; }
+.book-launch p { color: var(--on-dark-muted); margin: 0 0 24px; }
+.book-launch .btn-p { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+.book-launch .btn-p:hover { background: var(--lime-hi); border-color: var(--lime-hi); }
+.book-launch .bl-link { margin: 16px 0 0; font-size: 0.9rem; }
+.book-launch .bl-link a { display: inline-block; color: #fff; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.bl-visual { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 18px; }
+.bc-head { display: flex; gap: 6px; margin-bottom: 16px; }
+.bc-head span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); }
+.bc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.bc-day { display: grid; gap: 8px; }
+.bc-day b { text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--on-dark-muted); letter-spacing: 0.08em; }
+.bc-day i { height: 30px; border-radius: 9px; background: rgba(255, 255, 255, 0.06); }
+.bc-day i.on { background: rgba(166, 226, 126, 0.18); border: 1px solid rgba(166, 226, 126, 0.45); }
 .facts-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .facts-list li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; color: var(--body); }
 .facts-list li::before { content: ""; width: 28px; height: 28px; border-radius: 9px; background: var(--green-soft) url("/assets/icons/check.svg") center no-repeat; }
@@ -816,6 +823,9 @@ fieldset.field > .help { margin: -4px 0 10px; }
 .field.is-invalid .req { color: var(--danger); }
 .mock-status { white-space: nowrap; }
 @media (max-width: 720px) {
+  .book-launch { grid-template-columns: 1fr; }
+  .bl-visual { display: none; }
+  .book-launch .btn-p { width: 100%; }
   .path-card { flex-direction: row; align-items: stretch; }
   .path-media { flex: none; width: 112px; aspect-ratio: auto; }
   .path-body { padding: 14px 16px; }
