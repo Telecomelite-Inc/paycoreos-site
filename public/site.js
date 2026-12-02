@@ -1,0 +1,89 @@
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  root.classList.add("js-nav");
+  var header = document.querySelector(".site-header");
+  var toggle = document.getElementById("ntoggle");
+
+  function closeMenus(except) {
+    document.querySelectorAll(".has-menu.open").forEach(function (item) {
+      if (item === except) return;
+      item.classList.remove("open");
+      var btn = item.querySelector(".nav-disclosure");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  if (header && toggle) {
+    toggle.addEventListener("click", function () {
+      var open = !header.classList.contains("menu-open");
+      header.classList.toggle("menu-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      root.classList.toggle("menu-locked", open);
+    });
+  }
+
+  document.querySelectorAll(".nav-disclosure").forEach(function (btn) {
+    var item = btn.closest(".has-menu");
+    btn.addEventListener("click", function () {
+      var open = !item.classList.contains("open");
+      closeMenus(item);
+      item.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    item.addEventListener("focusout", function (event) {
+      if (!item.contains(event.relatedTarget) && window.matchMedia("(min-width: 1000px)").matches) closeMenus();
+    });
+  });
+
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest(".has-menu")) closeMenus();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    var open = document.querySelector(".has-menu.open .nav-disclosure");
+    closeMenus();
+    if (open) open.focus();
+    if (header && header.classList.contains("menu-open") && toggle) {
+      header.classList.remove("menu-open");
+      toggle.setAttribute("aria-expanded", "false");
+      root.classList.remove("menu-locked");
+      toggle.focus();
+    }
+  });
+
+  if (header) {
+    var onScroll = function () {
+      header.classList.toggle("is-scrolled", window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  var reveals = document.querySelectorAll(".reveal");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reveals.length || reduce || !("IntersectionObserver" in window)) {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+    return;
+  }
+  var vh = window.innerHeight;
+  reveals.forEach(function (el) {
+    if (el.getBoundingClientRect().top < vh) el.classList.add("in");
+  });
+  root.classList.add("js-reveal");
+  var observer = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("in");
+        observer.unobserve(entry.target);
+      });
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  reveals.forEach(function (el) {
+    if (!el.classList.contains("in")) observer.observe(el);
+  });
+})();

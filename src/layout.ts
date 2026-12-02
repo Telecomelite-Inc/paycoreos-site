@@ -1,35 +1,52 @@
 import { canonical, homeJsonLd, robotsFor, type PageSeo } from "./seo";
-import { ADDRESS, EMAIL, esc, FOOTER_LINE, PHONE_DISPLAY, PHONE_TEL, SITE_ORIGIN } from "./util";
+import { ADDRESS, COMPANY, EMAIL, esc, FOOTER_LINE, SITE_ORIGIN } from "./util";
+
+const SOLUTIONS_BUSINESS = [
+  { href: "/call-centers", label: "Call centers", note: "Card-not-present processing" },
+  { href: "/ecommerce", label: "Online stores", note: "Gateway, checkout, chargeback defense" },
+  { href: "/retail", label: "Retail", note: "In-person processing and POS" },
+  { href: "/restaurants", label: "Restaurants", note: "Handheld checkout at the table" },
+];
+
+const SOLUTIONS_SITUATION = [
+  { href: "/switching", label: "Already processing", note: "Bring your statement" },
+  { href: "/startups", label: "New businesses", note: "A first merchant account" },
+  { href: "/declined", label: "Declined by a bank", note: "We still submit the application" },
+  { href: "/dispute-defense", label: "Dispute defense", note: "For businesses that already accept cards" },
+];
 
 const NAV = [
-  { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
-  { href: "/book", label: "Book" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
-  { href: "/apply", label: "Apply", cta: true },
 ];
 
-const FOOTER_LINKS = [
-  ["/", "Home"],
-  ["/call-centers", "Call centers"],
-  ["/ecommerce", "eCommerce"],
-  ["/retail", "Retail"],
-  ["/restaurants", "Restaurants"],
-  ["/switching", "Already processing"],
-  ["/startups", "New businesses"],
-  ["/declined", "Declined by a bank"],
-  ["/dispute-defense", "Dispute defense"],
-  ["/services", "Services"],
-  ["/apply", "Apply"],
-  ["/about", "About"],
-  ["/book", "Book a time"],
-  ["/contact", "Contact"],
-  ["/application-fee", "Application fee"],
-  ["/privacy", "Privacy"],
-  ["/terms", "Terms"],
-  ["/portal/login", "Merchant sign in"],
+const FOOTER_COLUMNS: [string, [string, string][]][] = [
+  ["Solutions", [...SOLUTIONS_BUSINESS, ...SOLUTIONS_SITUATION].map((item) => [item.href, item.label] as [string, string])],
+  [
+    "Company",
+    [
+      ["/services", "Services"],
+      ["/about", "About"],
+      ["/contact", "Contact"],
+      ["/book", "Book an appointment"],
+      ["/apply", "Apply"],
+    ],
+  ],
+  [
+    "Policies",
+    [
+      ["/application-fee", "Application fee"],
+      ["/privacy", "Privacy"],
+      ["/terms", "Terms"],
+      ["/portal/login", "Merchant sign in"],
+    ],
+  ],
 ];
+
+const CHEVRON = `<svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+export const ARROW = `<svg class="arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 export function layout(opts: {
   seo: PageSeo;
@@ -58,6 +75,7 @@ export function layout(opts: {
 <meta name="description" content="${esc(opts.seo.description)}">
 <link rel="canonical" href="${esc(url)}">
 <meta name="robots" content="${esc(robots)}">
+<meta name="theme-color" content="#08131b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PaycoreOS">
 <meta property="og:title" content="${esc(opts.seo.title)}">
@@ -68,7 +86,7 @@ export function layout(opts: {
 <link rel="icon" href="/assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 ${ld}
 </head>
@@ -78,46 +96,97 @@ ${publicNav(opts.current ?? opts.seo.path)}
 <main id="content">
 ${opts.main}
 </main>
-${publicFooter(opts.seo.path)}
+${publicFooter()}
+<script src="/site.js" defer></script>
 <script src="/track.js" defer></script>
 </body>
 </html>`;
 }
 
-function publicNav(current: string): string {
-  const links = NAV.map((item) => {
-    const active = item.href === current ? ' class="active" aria-current="page"' : item.cta ? ' class="ncta"' : "";
-    return `<li><a href="${item.href}"${active}>${item.label}</a></li>`;
-  }).join("");
-  return `<nav>
-  <a class="nlogo" href="/">
-    <img src="/assets/logo.png" alt="PaycoreOS" width="640" height="239">
-    <span class="nslogan"><span>Powerful Operating Support.</span><span>Powerful Growth.</span></span>
-  </a>
-  <ul class="nl" id="nl">${links}</ul>
-  <button class="ntoggle" id="ntoggle" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
-</nav>`;
+function solutionLinks(items: typeof SOLUTIONS_BUSINESS, current: string): string {
+  return items
+    .map(
+      (item) =>
+        `<li><a href="${item.href}"${item.href === current ? ' aria-current="page"' : ""}><span class="mega-label">${item.label}</span><span class="mega-note">${item.note}</span></a></li>`,
+    )
+    .join("");
 }
 
-function publicFooter(path: string): string {
-  const links = FOOTER_LINKS.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("");
-  const identity =
-    path === "/"
-      ? ""
-      : `<p class="sf-legal">${FOOTER_LINE}</p>
-  <address>
-    <span>PaycoreOS, a DBA of Telecom Elite, Inc.</span>
-    <span>${ADDRESS}</span>
-    <a href="tel:${PHONE_TEL}">${PHONE_DISPLAY}</a>
-    <a href="mailto:${EMAIL}">${EMAIL}</a>
-  </address>`;
+function publicNav(current: string): string {
+  const inSolutions = [...SOLUTIONS_BUSINESS, ...SOLUTIONS_SITUATION].some((item) => item.href === current);
+  const links = NAV.map(
+    (item) => `<li><a class="nav-link" href="${item.href}"${item.href === current ? ' aria-current="page"' : ""}>${item.label}</a></li>`,
+  ).join("");
+  return `<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="PaycoreOS home">
+      <img src="/assets/logo-light.png" alt="PaycoreOS" width="300" height="112">
+    </a>
+    <button class="nav-toggle" id="ntoggle" type="button" aria-controls="site-menu" aria-expanded="false">
+      <span class="sr-only">Menu</span><span class="bars" aria-hidden="true"><span></span><span></span></span>
+    </button>
+    <div class="site-menu" id="site-menu">
+      <ul class="nav-links" id="nl">
+        <li class="has-menu">
+          <button class="nav-link nav-disclosure${inSolutions ? " is-current" : ""}" type="button" aria-expanded="false" aria-controls="menu-solutions">Solutions ${CHEVRON}</button>
+          <div class="mega" id="menu-solutions">
+            <div class="mega-col">
+              <p class="mega-head">By business</p>
+              <ul>${solutionLinks(SOLUTIONS_BUSINESS, current)}</ul>
+            </div>
+            <div class="mega-col">
+              <p class="mega-head">By situation</p>
+              <ul>${solutionLinks(SOLUTIONS_SITUATION, current)}</ul>
+            </div>
+          </div>
+        </li>
+        ${links}
+      </ul>
+      <div class="nav-actions">
+        <a class="nav-signin" href="/portal/login">Sign in</a>
+        <a class="btn-s btn-sm" href="/book"${current === "/book" ? ' aria-current="page"' : ""}>Book an appointment</a>
+        <a class="btn-p btn-sm" href="/apply"${current === "/apply" ? ' aria-current="page"' : ""}>Apply</a>
+      </div>
+    </div>
+  </div>
+</header>`;
+}
+
+function publicFooter(): string {
+  const cols = FOOTER_COLUMNS.map(
+    ([title, items]) =>
+      `<div class="footer-col"><p class="footer-head">${title}</p><ul>${items.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("")}</ul></div>`,
+  ).join("");
   return `<footer class="site-footer">
-  <div class="sf-logo">Paycore<span class="g">OS</span></div>
-  <p class="sf-tag">Powerful Operating Support. Powerful Growth.</p>
-  ${identity}
-  <ul class="sf-links">${links}</ul>
-  <p class="sf-copy">© 2026 PaycoreOS / Telecom Elite, Inc.</p>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="PaycoreOS home"><img src="/assets/logo-light.png" alt="PaycoreOS" width="300" height="112" loading="lazy"></a>
+      <p class="sf-tag">Powerful Operating Support. Powerful Growth.</p>
+      <address>
+        <span>${COMPANY}</span>
+        <span>${ADDRESS}</span>
+        <a href="mailto:${EMAIL}">${EMAIL}</a>
+      </address>
+    </div>
+    <nav class="footer-cols" aria-label="Footer">${cols}</nav>
+  </div>
+  <div class="footer-bottom">
+    <p class="sf-legal">${FOOTER_LINE}</p>
+    <p class="sf-copy">© 2026 PaycoreOS / Telecom Elite, Inc.</p>
+  </div>
 </footer>`;
+}
+
+export function pageHero(opts: { eyebrow?: string; h1: string; lede?: string; actions?: string; extra?: string; compact?: boolean }): string {
+  return `<header class="page-hero${opts.compact ? " is-compact" : ""}">
+    <div class="page-hero-inner">
+      ${opts.eyebrow ? `<p class="eyebrow">${opts.eyebrow}</p>` : ""}
+      <h1>${opts.h1}</h1>
+      ${opts.lede ? `<p class="lede">${opts.lede}</p>` : ""}
+      ${opts.actions ? `<div class="hero-actions">${opts.actions}</div>` : ""}
+      ${opts.extra || ""}
+    </div>
+  </header>`;
 }
 
 export function appShell(opts: { title: string; hostname: string; path: string; kind: "portal" | "admin"; body: string }): string {
@@ -168,6 +237,6 @@ export function simplePage(opts: { hostname: string; title: string; h1: string; 
     seo: { path: opts.path, title: opts.title, description: opts.h1, h1: opts.h1 },
     robots: "noindex, nofollow",
     track: false,
-    main: `<article class="prose wrap"><h1>${esc(opts.h1)}</h1>${opts.body}</article>`,
+    main: `${pageHero({ h1: esc(opts.h1), compact: true })}<section class="section"><div class="container prose">${opts.body}</div></section>`,
   });
 }
