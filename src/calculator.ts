@@ -58,7 +58,7 @@ export function savingsCalculator(opts: { apply: (href: string) => string; apply
         <p class="calc-lede">Enter your monthly card volume, your average ticket, and the effective rate on your last statement. The estimate updates as you type.</p>
         <ol class="calc-how">
           <li><b>Your cost now</b><span>Monthly volume × your current effective rate.</span></li>
-          <li><b>Example cost</b><span>Monthly volume × ${esc(CALC_EXAMPLE_LINE)}.</span></li>
+          <li><b>Example cost</b><span>${CALC_EXAMPLE_RATE_PERCENT}% of monthly volume, plus $${(CALC_EXAMPLE_PER_TXN_CENTS / 100).toFixed(2)} for each transaction (volume ÷ average ticket).</span></li>
           <li><b>The difference</b><span>Shown per month and per year.</span></li>
         </ol>
         <p class="calc-disclaimer"><strong>Estimate only.</strong> The comparison uses an example rate of ${esc(CALC_EXAMPLE_LINE)}. It is not a quote, not an offer, and not the rate your business will get. Pricing depends on underwriting and on how you take payments.</p>
