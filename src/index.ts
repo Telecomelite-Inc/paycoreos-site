@@ -86,6 +86,7 @@ app.get("/track.js", (c) => asset(c));
 app.get("/site.js", (c) => asset(c));
 app.get("/apply.js", (c) => asset(c));
 app.get("/contact.js", (c) => asset(c));
+app.get("/dashboard.js", (c) => asset(c));
 app.get("/assets/*", (c) => asset(c));
 
 app.get("/robots.txt", (c) => c.text(robotsTxt()));

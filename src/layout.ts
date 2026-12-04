@@ -194,7 +194,7 @@ export function pageHero(opts: { eyebrow?: string; h1: string; lede?: string; ac
   </header>`;
 }
 
-export function appShell(opts: { title: string; hostname: string; path: string; kind: "portal" | "admin"; body: string }): string {
+export function appShell(opts: { title: string; hostname: string; path: string; kind: "portal" | "admin"; body: string; wide?: boolean }): string {
   const home = opts.kind === "admin" ? "/admin" : "/portal";
   const links =
     opts.kind === "admin"
@@ -209,7 +209,7 @@ export function appShell(opts: { title: string; hostname: string; path: string; 
           ["/admin/outbox", "Email queue"],
         ]
       : [
-          ["/portal", "Applications"],
+          ["/portal", "Dashboard"],
           ["/", "Public site"],
         ];
   const signedOut = opts.path.endsWith("/login");
@@ -236,7 +236,7 @@ ${HEAD_ASSETS}
   <form method="post" action="${opts.kind === "admin" ? "/admin/logout" : "/portal/logout"}"><button type="submit" class="linkish">Sign out</button></form>`
   }
 </header>
-<main id="content" class="app-main${signedOut ? " is-auth" : ""}">${opts.body}</main>
+<main id="content" class="app-main${signedOut ? " is-auth" : ""}${opts.wide ? " is-wide" : ""}">${opts.body}</main>
 </body>
 </html>`;
 }
