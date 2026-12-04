@@ -183,7 +183,10 @@ export async function recordPush(c: Ctx, ref: string): Promise<Response> {
     .run();
   if (form.get("mark_submitted") === "yes") {
     const status = await c.env.DB.prepare("SELECT id, label FROM statuses WHERE key = 'submitted'").first<{ id: string; label: string }>();
-    if (status) await postMerchantUpdate(c, app, status.label, status.id);
+    if (status) {
+      await c.env.DB.prepare("UPDATE applications SET status_id = ?, updated_at = ? WHERE id = ?").bind(status.id, stamp, app.id).run();
+      await postMerchantUpdate(c, app, status.label, status.id);
+    }
   }
   return c.redirect(`/admin/applications/${ref}`);
 }
