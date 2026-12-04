@@ -1,4 +1,6 @@
 import { withQuery } from "./attr";
+import { savingsCalculator } from "./calculator";
+import { heroDashboard } from "./dashboard";
 import { ARROW, pageHero } from "./layout";
 import { pageSeo, type PageSeo } from "./seo";
 import { categoryLabel, COMPANY, EMAIL, esc, feeBox, LOCALITY, PHONE_DISPLAY, PHONE_TEL, STREET } from "./util";
@@ -40,14 +42,14 @@ function storyRows(html: string): string {
 
 function offerPage(
   apply: (href: string) => string,
-  opts: { h1: string; sub: string; applyHref: string; image: string; alt: string; painTitle: string; pain: string; story: string; boarding?: boolean },
+  opts: { h1: string; sub: string; applyHref: string; image: string; alt: string; painTitle: string; pain: string; story: string; boarding?: boolean; calculator?: boolean; params?: URLSearchParams },
 ): string {
   const href = esc(opts.applyHref);
   const proof =
     opts.boarding === false
       ? `<p class="proof-lead">${COMPANY} is run by a team that has done this work since 2013.</p>`
       : `<p class="proof-lead">${COMPANY} is run by a team that has done this work since 2013.</p>
-    <div><p><strong>98% boarding success across hundreds of applications since 2013.</strong> That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p></div>`;
+    <div><p><strong>${count(98, { suffix: "%" })} boarding success across hundreds of applications since 2013.</strong> That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p></div>`;
   return `<header class="land-hero">
     <div class="land-hero-inner">
       <div class="land-copy">
@@ -77,16 +79,13 @@ function offerPage(
   <section class="section alt land-steps">
     <div class="container">
       <div class="section-head reveal"><p class="eyebrow">Process</p><h2>How it works</h2></div>
-      <ol class="step-list reveal">
-        <li><h3>Tell us how you take payments</h3><p>The form matches the business. You say what you sell and how the card is taken.</p></li>
-        <li><h3>We review the file</h3><p>Most underwriting decisions within 24–72 business hours. That is the usual pace. It is not a promise of approval.</p></li>
-        <li><h3>We call you</h3><p>PaycoreOS calls to go over the file. The call is about 20 minutes. <a href="${esc(apply("/book"))}">Book an appointment</a>.</p></li>
-      </ol>
+      ${STEPS(apply)}
     </div>
   </section>
   <section class="section land-story">
     <div class="container story">${storyRows(opts.story)}</div>
   </section>
+  ${opts.calculator ? savingsCalculator({ apply, applyHref: opts.applyHref, params: opts.params, alt: true }) : ""}
   ${ctaBand(apply, { title: "Start the application", applyHref: opts.applyHref })}`;
 }
 
@@ -136,12 +135,14 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
   const apply = (href: string) => withQuery(href, url);
   switch (path) {
     case "/":
-      return homePage(apply);
+      return homePage(apply, url.searchParams);
     case "/call-centers":
       return offerPage(apply, {
         h1: "Card-not-present processing for call centers",
         sub: "For a floor that takes the card over the phone, not at a counter.",
         applyHref: apply("/apply?vertical=call-centers"),
+        calculator: true,
+        params: url.searchParams,
         image: "/assets/home/home-call-centers.webp",
         alt: "Call center agents wearing headsets",
         painTitle: "The card is on the phone",
@@ -162,6 +163,8 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Gateway, checkout, and chargeback defense for online stores",
         sub: "For a store that takes the card on the website, and wants a dispute tool before the chargeback.",
         applyHref: apply("/apply?vertical=ecommerce"),
+        calculator: true,
+        params: url.searchParams,
         image: "/assets/home/home-ecommerce.webp",
         alt: "Boxes packed for an online store",
         painTitle: "Checkout, then the chargeback",
@@ -177,6 +180,8 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "In-person processing and POS for retail",
         sub: "For a counter, a handheld, or tap to pay on the floor.",
         applyHref: apply("/apply?vertical=retail"),
+        calculator: true,
+        params: url.searchParams,
         image: "/assets/home/home-retail.webp",
         alt: "Retail counter with folded goods and a card reader",
         painTitle: "The line at the counter",
@@ -190,6 +195,8 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Restaurant processing and handheld checkout",
         sub: "For a table or a counter, where the card is taken next to the guest.",
         applyHref: apply("/apply?vertical=restaurants"),
+        calculator: true,
+        params: url.searchParams,
         image: "/assets/home/home-restaurants.webp",
         alt: "Server holding a handheld card reader in a restaurant",
         painTitle: "Checkout where the guest is sitting",
@@ -202,6 +209,8 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Already processing? Bring your statement.",
         sub: "For a call center, online store, retailer, or restaurant that already accepts cards.",
         applyHref: apply("/apply?buyer=existing"),
+        calculator: true,
+        params: url.searchParams,
         image: "/assets/home/home-take-payment.webp",
         alt: "Hand tapping a card on an unbranded reader",
         painTitle: "The statement is the file",
@@ -209,7 +218,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         story: `<h2>Choose the business</h2>
         <div class="card-grid">
           ${["call-centers", "ecommerce", "retail", "restaurants"]
-            .map((value) => `<a class="card" href="${esc(apply(`/apply?vertical=${value}&buyer=existing`))}"><h3>${categoryLabel(value)}</h3><p>I already accept cards.</p></a>`)
+            .map((value) => `<a class="card tilt" href="${esc(apply(`/apply?vertical=${value}&buyer=existing`))}"><h3>${categoryLabel(value)}</h3><p>I already accept cards.</p></a>`)
             .join("")}
         </div>`,
       });
@@ -225,11 +234,11 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         story: `<h2 id="business">Choose the business</h2>
         <p>The application is still for a call center, an online store, retail, a restaurant, or dispute defense.</p>
         <div class="card-grid">
-          <a class="card" href="${esc(apply("/apply?vertical=call-centers&declined=1"))}"><h3>Call center</h3><p>Card-not-present processing.</p></a>
-          <a class="card" href="${esc(apply("/apply?vertical=ecommerce&declined=1"))}"><h3>Online store</h3><p>Gateway and checkout.</p></a>
-          <a class="card" href="${esc(apply("/apply?vertical=retail&declined=1"))}"><h3>Retail</h3><p>In-person processing and POS.</p></a>
-          <a class="card" href="${esc(apply("/apply?vertical=restaurants&declined=1"))}"><h3>Restaurant</h3><p>Restaurant processing and handheld checkout.</p></a>
-          <a class="card" href="${esc(apply("/apply?category=dispute-defense&declined=1"))}"><h3>Dispute defense</h3><p>For a business that already accepts cards. This does not open a processing account.</p></a>
+          <a class="card tilt" href="${esc(apply("/apply?vertical=call-centers&declined=1"))}"><h3>Call center</h3><p>Card-not-present processing.</p></a>
+          <a class="card tilt" href="${esc(apply("/apply?vertical=ecommerce&declined=1"))}"><h3>Online store</h3><p>Gateway and checkout.</p></a>
+          <a class="card tilt" href="${esc(apply("/apply?vertical=retail&declined=1"))}"><h3>Retail</h3><p>In-person processing and POS.</p></a>
+          <a class="card tilt" href="${esc(apply("/apply?vertical=restaurants&declined=1"))}"><h3>Restaurant</h3><p>Restaurant processing and handheld checkout.</p></a>
+          <a class="card tilt" href="${esc(apply("/apply?category=dispute-defense&declined=1"))}"><h3>Dispute defense</h3><p>For a business that already accepts cards. This does not open a processing account.</p></a>
         </div>`,
       });
     case "/startups":
@@ -250,7 +259,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         <p>Bank statements, formation papers, a photo ID, and a voided check or bank letter are on the form.</p>
         <div class="card-grid">
           ${["call-centers", "ecommerce", "retail", "restaurants"]
-            .map((value) => `<a class="card" href="${esc(apply(`/apply?vertical=${value}&buyer=first`))}"><h3>${categoryLabel(value)}</h3><p>This is my first merchant account.</p></a>`)
+            .map((value) => `<a class="card tilt" href="${esc(apply(`/apply?vertical=${value}&buyer=first`))}"><h3>${categoryLabel(value)}</h3><p>This is my first merchant account.</p></a>`)
             .join("")}
         </div>`,
       });
@@ -279,7 +288,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         boarding: false,
       });
     case "/services":
-      return servicesPage(apply);
+      return servicesPage(apply, url.searchParams);
     case "/about":
       return aboutPage(apply);
     case "/contact":
@@ -356,7 +365,7 @@ const SERVICES_INDEX: readonly (readonly [string, string])[] = [
   ["defense", "Dispute defense"],
 ];
 
-function servicesPage(apply: (href: string) => string): string {
+function servicesPage(apply: (href: string) => string, params: URLSearchParams): string {
   return `${pageHero({
     eyebrow: COMPANY,
     h1: "Merchant processing, gateways, point of sale, and dispute defense",
@@ -370,23 +379,23 @@ function servicesPage(apply: (href: string) => string): string {
   <section class="section alt">
     <div class="container">
       <div class="svc-grid">
-        <article class="svc-card reveal" id="svc-take">
+        <article class="svc-card tilt reveal" id="svc-take">
           ${svcIcon("take")}<h2>Take the payment</h2>
           <p>Card payments in person, online, and by phone. Bank payments (ACH). A virtual terminal. A payment gateway and hosted checkout. Payment links.</p>
         </article>
-        <article class="svc-card reveal" id="svc-bill">
+        <article class="svc-card tilt reveal" id="svc-bill">
           ${svcIcon("bill")}<h2>Bill again</h2>
           <p>Invoices by email or text. Recurring and subscription billing. Card on file.</p>
         </article>
-        <article class="svc-card wide reveal" id="svc-gateway">
+        <article class="svc-card wide tilt reveal" id="svc-gateway">
           ${svcIcon("gateway")}<h2>Authorize.Net gateway and NMI gateway</h2>
           <p>PaycoreOS offers both gateways and is a reseller of both. They are for call centers and online stores, where a gateway is the product. A gateway is not a processor. Choosing Authorize.Net or NMI does not name the company that receives your application. We do not tell you which company that is.</p>
         </article>
-        <article class="svc-card reveal" id="svc-person">
+        <article class="svc-card tilt reveal" id="svc-person">
           ${svcIcon("person")}<h2>In person</h2>
           <p>Counter terminal, handheld terminal, and tap to pay on a phone. A Clover terminal the business already owns can be connected. PaycoreOS does not ship a new Clover unit.</p>
         </article>
-        <article class="svc-card reveal" id="svc-pricing">
+        <article class="svc-card tilt reveal" id="svc-pricing">
           ${svcIcon("pricing")}<h2>Pricing programs</h2>
           <p>Surcharging and dual pricing are programs a business can ask about. No percent is quoted here.</p>
         </article>
@@ -408,6 +417,7 @@ function servicesPage(apply: (href: string) => string): string {
       </div>
     </div>
   </section>
+  ${savingsCalculator({ apply, applyHref: apply("/apply"), params })}
   ${ctaBand(apply, { title: "Start the application", applyHref: apply("/apply"), fee: false })}`;
 }
 
@@ -426,7 +436,7 @@ function aboutPage(apply: (href: string) => string): string {
   })}
   <section class="proof-band section tight">
     <div class="container proof-inner reveal">
-      <p class="proof-lead">98% boarding success across hundreds of applications since 2013.</p>
+      <p class="proof-lead"><span class="mono">${count(98, { suffix: "%" })}</span> boarding success across hundreds of applications since 2013.</p>
       <div><p>That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p></div>
     </div>
   </section>
@@ -434,15 +444,15 @@ function aboutPage(apply: (href: string) => string): string {
     <div class="container">
       <div class="section-head reveal"><p class="eyebrow">How the work is done</p><h2>Approved, then defended</h2></div>
       <div class="svc-grid three">
-        <article class="svc-card reveal">
+        <article class="svc-card tilt reveal">
           ${svcIcon("clock")}<h3>Underwriting pace</h3>
           <p>Most files get an underwriting answer within 24 to 72 business hours. That is the usual pace. It is not a promise that yours will, and it is not a promise that the answer will be yes.</p>
         </article>
-        <article class="svc-card reveal">
+        <article class="svc-card tilt reveal">
           ${svcIcon("gateway")}<h3>Gateways</h3>
           <p>For phone payments and online checkout, PaycoreOS resells the Authorize.Net gateway and the NMI gateway. Those are gateways, not the company that underwrites the account.</p>
         </article>
-        <article class="svc-card reveal">
+        <article class="svc-card tilt reveal">
           ${svcIcon("file")}<h3>A file for your business</h3>
           <p>There is no one-size-fits-all account. The form asks how you take payments. A person submits the file. The merchant portal never names the company that received it.</p>
         </article>
@@ -453,7 +463,7 @@ function aboutPage(apply: (href: string) => string): string {
 }
 
 function pathCard(href: string, src: string, alt: string, title: string, benefit: string): string {
-  return `<a class="path-card reveal" href="${esc(href)}">
+  return `<a class="path-card tilt reveal" href="${esc(href)}">
     <div class="path-media"><img ${picture(src, "(max-width: 720px) 112px, (max-width: 999px) 46vw, 380px")} alt="${esc(alt)}" width="960" height="720" loading="lazy" decoding="async"></div>
     <div class="path-body">
       <h3>${esc(title)} ${ARROW}</h3>
@@ -463,7 +473,7 @@ function pathCard(href: string, src: string, alt: string, title: string, benefit
 }
 
 function productBlock(visual: string, tone: string, title: string, href: string, copy: string, wide = false): string {
-  return `<article class="product reveal${wide ? " wide" : ""}">
+  return `<article class="product tilt reveal${wide ? " wide" : ""}">
     <div class="product-visual ${tone}" aria-hidden="true">${visual}</div>
     <div class="product-body">
       <h3><a href="${esc(href)}">${esc(title)}</a></h3>
@@ -519,68 +529,7 @@ const VISUAL_GATEWAY = `<div class="ui">
   </div>
 </div>`;
 
-function portalIllustration(): string {
-  return `<div class="mock" aria-hidden="true">
-    <div class="mock-window">
-      <div class="mock-bar"><span class="mock-dots"><i></i><i></i><i></i></span><span class="mock-url">paycoreos.com/portal</span><span class="mock-spacer"></span></div>
-      <div class="mock-body">
-        <aside class="mock-side">
-          <div class="mock-brand">Paycore<span>OS</span> Portal</div>
-          <div class="mock-nav active"><i></i>Applications</div>
-          <div class="mock-nav"><i></i>Timeline</div>
-          <div class="mock-nav"><i></i>Uploads</div>
-          <div class="mock-nav"><i></i>Tickets</div>
-        </aside>
-        <div class="mock-main">
-          <div class="mock-head">
-            <div><small>Application</small><strong>Retail · I already accept cards</strong></div>
-            <span class="mock-status">In review</span>
-          </div>
-          <div class="mock-grid">
-            <section class="mock-card">
-              <h4>Timeline</h4>
-              <ol class="mock-steps">
-                <li class="done"><span class="dot"></span><div><b>Application received</b><span>We have the application.</span></div></li>
-                <li class="now"><span class="dot"></span><div><b>In review</b><span>PaycoreOS is reviewing the application.</span></div></li>
-                <li><span class="dot"></span><div><b>Submitted</b><span>The application has been submitted.</span></div></li>
-              </ol>
-            </section>
-            <div class="mock-stack">
-              <section class="mock-card">
-                <h4>How you take payments</h4>
-                <div class="mock-chips"><span class="mock-chip on">In person</span><span class="mock-chip on">Online</span><span class="mock-chip">Over the phone</span></div>
-              </section>
-              <section class="mock-card hide-sm">
-                <h4>Documents</h4>
-                <div class="mock-rows">
-                  <div class="mock-row">Government photo ID <span class="mock-check"></span></div>
-                  <div class="mock-row">Voided check or bank letter <span class="mock-check"></span></div>
-                </div>
-              </section>
-            </div>
-            <section class="mock-card hide-sm">
-              <h4>Dispute tools</h4>
-              <div class="mock-rows">
-                <div class="mock-row">Visa Order Insight <span class="mock-toggle on"></span></div>
-                <div class="mock-row">Mastercard Ethoca Alerts <span class="mock-toggle on"></span></div>
-              </div>
-            </section>
-            <section class="mock-card">
-              <h4>Application fee</h4>
-              <div class="mock-fee"><strong>$39</strong><span>Not collected yet</span></div>
-            </section>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="mock-float">
-      <div class="mock-screen"><small>Handheld</small><strong>Tap to pay</strong><div class="mock-nfc">${NFC}</div></div>
-      <div class="mock-keys"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    </div>
-  </div>`;
-}
-
-function homePage(apply: (href: string) => string): string {
+function homePage(apply: (href: string) => string, params: URLSearchParams): string {
   return `<header class="hero-home">
     <div class="hero-home-copy">
       <p class="hero-pill rise"><b>Since 2013</b><span>Merchant processing</span></p>
@@ -591,10 +540,15 @@ function homePage(apply: (href: string) => string): string {
         <a class="btn-s btn-lg" href="${esc(apply("/book"))}">Book an appointment</a>
       </div>
       <p class="home-fee rise rise-3">The application fee is $39.</p>
+      <ul class="hero-chips rise rise-3" aria-label="Service status">
+        <li>${lightChip("Underwriting: live", "live")}</li>
+        <li>${lightChip("Merchant portal: live", "live")}</li>
+        <li>${lightChip("Gateways: Authorize.Net · NMI", "idle")}</li>
+      </ul>
     </div>
-    <div class="hero-visual rise rise-4">
-      ${portalIllustration()}
-      <p class="mock-caption">Illustration of the PaycoreOS merchant portal.</p>
+    <div class="hero-visual settle">
+      ${heroDashboard(new Date())}
+      <p class="dash-caption"><span class="demo-tag">Example data</span> A live demo of the PaycoreOS merchant dashboard. The business and every figure are examples, not a real merchant.</p>
     </div>
     <div class="hero-base"></div>
   </header>
@@ -624,17 +578,37 @@ function homePage(apply: (href: string) => string): string {
       </div>
     </div>
   </section>
-  <section class="section">
+  ${savingsCalculator({ apply, applyHref: apply("/apply"), params })}
+  <section class="section alt">
     <div class="container">
       <div class="section-head reveal"><p class="eyebrow">Process</p><h2>How it works</h2></div>
-      <ol class="step-list reveal">
-        <li><h3>Tell us how you take payments</h3><p>The form matches the business. You say what you sell and how the card is taken.</p></li>
-        <li><h3>We review the file</h3><p>Most underwriting decisions within 24–72 business hours. That is the usual pace. It is not a promise of approval.</p></li>
-        <li><h3>We call you</h3><p>PaycoreOS calls to go over the file. The call is about 20 minutes. <a href="${esc(apply("/book"))}">Book an appointment</a>.</p></li>
-      </ol>
+      ${STEPS(apply)}
+      <dl class="fact-row reveal">
+        <div><dt>Doing this work since</dt><dd class="mono">${count(2013, { from: 2000 })}</dd></div>
+        <div><dt>Business hours for most underwriting decisions. Not a promise of approval.</dt><dd class="mono">${count(24)}–${count(72)}</dd></div>
+        <div><dt>Application fee</dt><dd class="mono">${count(39, { prefix: "$" })}</dd></div>
+        <div><dt>Minutes for the call that goes over the file</dt><dd class="mono">${count(20)}</dd></div>
+      </dl>
     </div>
   </section>
   ${ctaBand(apply, { title: "Start the application", applyHref: apply("/apply") })}`;
+}
+
+function STEPS(apply: (href: string) => string): string {
+  return `<ol class="step-list" data-steps>
+        <li><h3>Tell us how you take payments</h3><p>The form matches the business. You say what you sell and how the card is taken.</p></li>
+        <li><h3>We review the file</h3><p>Most underwriting decisions within 24–72 business hours. That is the usual pace. It is not a promise of approval.</p></li>
+        <li><h3>We call you</h3><p>PaycoreOS calls to go over the file. The call is about 20 minutes. <a href="${esc(apply("/book"))}">Book an appointment</a>.</p></li>
+      </ol>`;
+}
+
+function count(n: number, opts: { from?: number; prefix?: string; suffix?: string } = {}): string {
+  const text = `${opts.prefix ?? ""}${n}${opts.suffix ?? ""}`;
+  return `<span class="count" data-count="${n}"${opts.from !== undefined ? ` data-from="${opts.from}"` : ""}${opts.prefix ? ` data-prefix="${esc(opts.prefix)}"` : ""}${opts.suffix ? ` data-suffix="${esc(opts.suffix)}"` : ""}>${esc(text)}</span>`;
+}
+
+function lightChip(label: string, tone: string): string {
+  return `<span class="light-chip is-${tone}"><i aria-hidden="true"></i><span>${esc(label)}</span></span>`;
 }
 
 function options(list: readonly (readonly [string, string])[], selected: string): string {

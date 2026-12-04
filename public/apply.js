@@ -182,11 +182,17 @@
 
   // Steps
   function show(step, focus) {
+    var dir = step > current ? "slide-fwd" : step < current ? "slide-back" : "";
     current = step;
     if (step > reached) reached = step;
     panels.forEach(function (panel) {
       var on = Number(panel.getAttribute("data-step")) === step;
+      panel.classList.remove("slide-fwd", "slide-back");
       panel.classList.toggle("is-active", on);
+      if (on && dir) {
+        void panel.offsetWidth;
+        panel.classList.add(dir);
+      }
     });
     indicators.forEach(function (li) {
       var n = Number(li.getAttribute("data-step-indicator"));
