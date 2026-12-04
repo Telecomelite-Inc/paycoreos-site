@@ -52,7 +52,19 @@
     var list = root.querySelector('[role="tablist"]');
     if (!list) return;
     var buttons = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    var main = root.querySelector("[data-dash-main]");
+    // Shorter panels would shrink the window and shift the page; hold the first panel's height on wide screens.
+    function holdHeight() {
+      if (!main) return;
+      main.style.minHeight = "";
+      if (window.innerWidth > 720 && buttons[0].getAttribute("aria-selected") === "true") main.style.minHeight = main.offsetHeight + "px";
+    }
+    window.addEventListener("resize", function () {
+      if (buttons[0].getAttribute("aria-selected") === "true") holdHeight();
+      else if (window.innerWidth <= 720 && main) main.style.minHeight = "";
+    });
     function select(btn, focus) {
+      if (btn !== buttons[0] && buttons[0].getAttribute("aria-selected") === "true") holdHeight();
       buttons.forEach(function (b) {
         var on = b === btn;
         b.setAttribute("aria-selected", on ? "true" : "false");

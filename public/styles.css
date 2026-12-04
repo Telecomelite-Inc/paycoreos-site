@@ -1130,6 +1130,7 @@ fieldset.field > .help { margin: -4px 0 10px; }
 .dash-caption { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 10px; margin: 16px 0 0; text-align: center; font-size: 0.84rem; color: var(--muted); }
 
 /* ---------- Savings calculator ---------- */
+.calc-section { scroll-margin-top: 64px; }
 .calc-wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
 .calc-copy h2 { margin-bottom: 14px; }
 .calc-lede { font-size: 1.1rem; color: var(--body); }
@@ -1284,6 +1285,8 @@ fieldset.field > .help { margin: -4px 0 10px; }
   .dash-facts div { grid-template-columns: 1fr; gap: 2px; }
   .dispute-list li { grid-template-columns: minmax(0, 1fr) auto; }
   .dispute-list li .light-chip { grid-column: 1 / -1; justify-self: start; }
+  .calc-how { display: none; }
+  .calc-disclaimer { margin-top: 18px; }
   .calc-fields { grid-template-columns: 1fr; }
   .calc-field.calc-volume { grid-column: span 1; }
   .calc-result { grid-template-columns: 1fr; padding: 18px; }
