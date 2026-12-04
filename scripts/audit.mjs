@@ -18,25 +18,44 @@ for (const path of pages) {
   }
   const footer = text.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] || "";
   if (!footer) fail(`${path} missing footer`);
-  if (path === "/") {
-    if (footer.includes("1809 E Broadway") || footer.includes("(407) 270-2502") || footer.includes("info@paycoreos.com")) {
-      fail("homepage footer still shows address, phone, or email");
-    }
-    if (!footer.includes('href="/contact"')) fail("homepage footer missing contact link");
-    if (footer.includes("sf-legal") || footer.includes("<address>")) fail("homepage footer still has the legal block");
-  } else if (!text.includes("PaycoreOS, a DBA of Telecom Elite, Inc., 1809 E Broadway St, Oviedo, FL 32765, (407) 270-2502, info@paycoreos.com.")) {
+  if (!footer.includes('href="/contact"')) fail(`${path} footer missing contact link`);
+  if (!footer.includes("PaycoreOS LLC, 3670 Maguire Blvd, Suite 370, Orlando, FL 32803, office@paycoreos.com.")) {
     fail(`${path} missing footer identity`);
   }
+  if (/1809 E Broadway|Oviedo|info@paycoreos\.com/.test(text)) fail(`${path} still shows the old address or email`);
+  if (/Telecom Elite|a DBA of/i.test(text)) fail(`${path} still names the old company`);
+  if (path === "/contact") {
+    if (!text.includes("(407) 270-2502") || !text.includes('href="tel:+14072702502"')) fail("contact page missing the phone number");
+  } else if (/\(407\) 270-2502|tel:/.test(text)) {
+    fail(`${path} shows the phone number outside /contact`);
+  }
+  if (/>\s*Call us\b|Call PaycoreOS/i.test(text)) fail(`${path} still has a Call us CTA`);
+  const header = text.match(/<header class="site-header[\s\S]*?<\/header>/)?.[0] || "";
+  if (!header.includes('href="/book"') || !header.includes("Book an appointment")) fail(`${path} header missing Book an appointment`);
   if (banned.test(text)) fail(`${path} names a supplier`);
   if (/stripe|js\.stripe|pk_live|pk_test/i.test(text)) fail(`${path} mentions Stripe`);
+  if (/\sstyle="/.test(text)) fail(`${path} has an inline style attribute (blocked by the CSP)`);
+  const plain = text.replace(/<[^>]+>/g, "");
+  const calcBlocks = text.match(/<section[^>]*data-calc-section[\s\S]*?<\/section>/g) || [];
+  for (const block of calcBlocks) {
+    if (!block.includes("Estimate only.") || !/not a quote/i.test(block)) fail(`${path} calculator missing the estimate-only disclaimer`);
+    if (!block.includes('href="/book"') || !/href="\/apply/.test(block)) fail(`${path} calculator missing apply or book CTA`);
+  }
+  const outsideCalc = text.replace(/<section[^>]*data-calc-section[\s\S]*?<\/section>/g, "");
   const boardingPages = new Set(["/about", "/call-centers", "/ecommerce", "/retail", "/restaurants", "/switching", "/startups", "/declined"]);
   if (text.includes("98%") && !boardingPages.has(path)) fail(`${path} has 98%`);
-  if (boardingPages.has(path) && path !== "/about" && !text.includes("98% boarding success across hundreds of applications since 2013")) {
+  if (boardingPages.has(path) && path !== "/about" && !plain.includes("98% boarding success across hundreds of applications since 2013")) {
     fail(`${path} has 98% without the basis`);
   }
-  if (path !== "/apply" && path !== "/about" && /\d+(\.\d+)?%/.test(text.replace(/98%/g, ""))) fail(`${path} has a percent`);
+  if (path !== "/apply" && path !== "/about" && /\d+(\.\d+)?%/.test(outsideCalc.replace(/<[^>]+>/g, "").replace(/98%/g, ""))) fail(`${path} has a percent outside the calculator`);
 }
-if (!html["/about"].includes("98% boarding success across hundreds of applications since 2013")) fail("about missing 98% basis");
+if (!html["/about"].replace(/<[^>]+>/g, "").includes("98% boarding success across hundreds of applications since 2013")) fail("about missing 98% basis");
+for (const path of ["/", "/services", "/call-centers", "/ecommerce", "/retail", "/restaurants", "/switching"]) {
+  if (!html[path].includes("data-calc-section")) fail(`${path} missing the savings calculator`);
+}
+for (const path of ["/startups", "/declined", "/dispute-defense", "/about", "/contact"]) {
+  if (html[path].includes("data-calc-section")) fail(`${path} should not show the savings calculator`);
+}
 for (const path of ["/", "/services", "/ecommerce", "/call-centers"]) {
   if (!html[path].includes("Authorize.Net") || !html[path].includes("NMI")) fail(`${path} missing gateways`);
   if (!/gateway/i.test(html[path])) fail(`${path} missing gateway`);
@@ -48,7 +67,10 @@ if (!ld) fail("json-ld script missing");
 else {
   const data = JSON.parse(ld[1]);
   if (data["@type"] !== "ProfessionalService") fail("json-ld type");
-  if (!data.telephone || !data.email || !data.address) fail("json-ld contact");
+  if (!data.email || !data.address) fail("json-ld contact");
+  if (data.telephone) fail("json-ld shows the phone number");
+  if (data.email !== "office@paycoreos.com" || !JSON.stringify(data.address).includes("3670 Maguire Blvd") || data.address.postalCode !== "32803") fail("json-ld address or email");
+  if (data.legalName !== "PaycoreOS LLC" || data.parentOrganization) fail("json-ld legal name");
   const names = JSON.stringify(data);
   if (banned.test(names)) fail("json-ld names a supplier");
   if (!names.includes("Authorize.Net gateway") || !names.includes("NMI gateway") || !names.includes("Dispute defense")) fail("json-ld services");
@@ -65,7 +87,7 @@ if (!html["/dispute-defense"].includes("MID") || !html["/dispute-defense"].inclu
 if (html["/dispute-defense"].includes("Start a processing application")) fail("upsell is on the defense page");
 if (!html["/switching"].includes("Already processing? Bring your statement.")) fail("switching h1");
 if (!html["/call-centers"].includes("Card-not-present processing for call centers")) fail("call center h1");
-if (!html["/declined"].includes("<h1>Declined by a big bank?</h1>")) fail("declined h1");
+if (!/<h1[^>]*>Declined by a big bank\?<\/h1>/.test(html["/declined"])) fail("declined h1");
 if (!html["/declined"].includes("PaycoreOS still submits the application. Most underwriting decisions within 24–72 business hours. That is not a promise of approval.")) fail("declined support line");
 if (!html["/declined"].includes("declined=1")) fail("declined page does not link into apply");
 if (!html["/declined"].includes("$39")) fail("declined page missing fee");
@@ -77,7 +99,8 @@ for (const path of landing) {
     fail(`${path} missing the three steps`);
   }
   if (!html[path].includes('href="/application-fee"') && !html[path].includes("application-fee?")) fail(`${path} fee sentence missing link`);
-  if ((html[path].match(/class="btn-p"/g) || []).length !== 2) fail(`${path} should have Apply at the top and again after the story`);
+  if ((html[path].match(/class="btn-p btn-lg"/g) || []).length !== 2) fail(`${path} should have Apply at the top and again after the story`);
+  if (!html[path].includes('class="btn-s btn-lg" href="/book"')) fail(`${path} missing Book an appointment button`);
   if (html[path].includes("fee-box")) fail(`${path} still has the fee policy block`);
   if (/guaranteed approval|guaranteed placement|beat any quote/i.test(html[path])) fail(`${path} overclaims`);
   if (!html[path].includes("Want a read on the file first?")) fail(`${path} missing the call link`);
@@ -86,14 +109,24 @@ if (html["/dispute-defense"].includes("98%")) fail("defense page has 98%");
 if (html["/dispute-defense"].includes("Start a processing application")) fail("upsell is on the defense page");
 if (!html["/"].includes('href="/declined"') && !html["/"].includes("href=\"/declined?")) fail("home missing declined path");
 if (!html["/"].includes("Merchant processing")) fail("home missing eyebrow");
-if (!html["/"].includes("/assets/home/home-hero.jpg")) fail("home missing hero graphic");
-if ((html["/"].match(/class="btn-p"/g) || []).length !== 1) fail("home should have one primary Apply button");
-if (!html["/"].includes(">Want a read on the file first?</a>")) fail("home missing call link");
-if (!html["/"].includes('href="/book"') && !html["/"].includes('href="/book?')) fail("home call link should go to /book");
+{
+  const hero = html["/"].match(/<header class="hero-home">[\s\S]*?<div class="hero-base">/)?.[0] || "";
+  if (!hero.includes("data-dash-live")) fail("home hero missing the live dashboard demo");
+  if (!hero.includes("Example data") || !hero.includes("not a real merchant")) fail("home hero dashboard is not labelled as example data");
+  if (!hero.includes("data-dash-pause")) fail("home hero dashboard has no pause control");
+  if (!/role="region" aria-label="Example merchant dashboard/.test(hero)) fail("home hero dashboard missing its region label");
+  if (!hero.includes("Underwriting: live")) fail("home hero missing status chips");
+  if (/<img[^>]*portal/i.test(hero)) fail("home hero dashboard should not be a static image");
+  const dashJs = await fetch(base + "/dashboard.js");
+  if (dashJs.status !== 200 || !(await dashJs.text()).includes("prefers-reduced-motion")) fail("dashboard.js missing or ignores reduced motion");
+}
+if ((html["/"].match(/class="btn-p btn-lg"/g) || []).length !== 2) fail("home should have Apply in the hero and the closing band");
+if (!html["/"].includes("Want a read on the file first?")) fail("home missing call line");
+if ((html["/"].match(/class="btn-s btn-lg" href="\/book"/g) || []).length !== 2) fail("home should offer Book an appointment in the hero and the closing band");
 const homeFooter = html["/"].match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0] || "";
-if (/1809 E Broadway|\(407\) 270-2502|info@paycoreos.com|which company receives/i.test(homeFooter)) fail("homepage footer shows contact identity");
+if (/which company receives/i.test(homeFooter)) fail("homepage footer shows the processor sentence");
 const homeVisible = html["/"].replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
-if (/1809 E Broadway|\(407\) 270-2502|info@paycoreos.com|which company receives the file/i.test(homeVisible)) fail("homepage shows address, phone, email, or processor sentence");
+if (/\(407\) 270-2502|which company receives the file/i.test(homeVisible)) fail("homepage shows the phone or processor sentence");
 const declinedApply = await (await fetch(base + "/apply?vertical=ecommerce&declined=1")).text();
 if (!declinedApply.includes("Were you declined by a bank?")) fail("apply missing bank-decline question");
 if (!declinedApply.includes('name="f_declined_by_bank" value="yes" checked')) fail("declined=1 did not select yes");
@@ -101,6 +134,16 @@ if (!declinedApply.includes("Which bank?")) fail("declined=1 missing bank name")
 if (!declinedApply.includes('name="file_decline_notice"')) fail("declined=1 missing optional notice");
 if (/name="file_decline_notice"[^>]*required/.test(declinedApply)) fail("decline notice is required");
 if (banned.test(declinedApply)) fail("declined apply names a supplier");
+for (const label of ["Business info", "Owner info", "Processing details", "Review &amp; submit"]) {
+  if (!declinedApply.includes(label)) fail(`apply stepper missing ${label}`);
+}
+for (const step of ["1", "2", "3", "4"]) {
+  if (!declinedApply.includes(`data-step="${step}"`)) fail(`apply missing step ${step}`);
+}
+if ((declinedApply.match(/<form\b[^>]*id="application-form"/g) || []).length !== 1) fail("apply should keep one application form");
+for (const name of ["category", "buyer", "email", "password", "password_confirm", "agree", "f_legal_business_name", "f_contact_name", "file_government_id"]) {
+  if (!declinedApply.includes(`name="${name}"`)) fail(`apply missing ${name}`);
+}
 const thanks = await fetch(base + "/thank-you");
 const thanksHtml = await thanks.text();
 if (thanks.status !== 200) fail(`thank-you status ${thanks.status}`);
@@ -124,7 +167,9 @@ for (const path of pages) {
 if (/thank-you|\/admin|\/portal/.test(sitemap)) fail("sitemap lists a private url");
 const llms = await (await fetch(base + "/llms.txt")).text();
 if (banned.test(llms)) fail("llms names a supplier");
-if (!llms.includes("info@paycoreos.com") || !llms.includes("1809 E Broadway St")) fail("llms missing contact");
+if (!llms.includes("office@paycoreos.com") || !llms.includes("3670 Maguire Blvd, Suite 370, Orlando, FL 32803")) fail("llms missing contact");
+if (/Telecom Elite/.test(llms)) fail("llms names the old company");
+if (/\(407\) 270-2502/.test(llms)) fail("llms shows the phone number");
 if (/\d+(\.\d+)?%/.test(llms)) fail("llms has a percent");
 
 const tracked = await fetch(base + "/restaurants?gclid=g-1&utm_source=google&fbclid=f-1&li_fat_id=l-1");
@@ -181,6 +226,14 @@ if (submitted.status !== 303) {
   const portalHtml = await portal.text();
   if (portal.status !== 200) fail(`portal ${portal.status}`);
   if (banned.test(portalHtml)) fail("portal names a supplier");
+  for (const part of ["Application status", "Account", "Activity", "Volume", "Deposits", "Chargebacks and disputes", "Statements", "Merchant ID (MID)"]) {
+    if (!portalHtml.includes(part)) fail(`portal dashboard missing ${part}`);
+  }
+  if (!portalHtml.includes("MID123456")) fail("portal dashboard does not show the MID the merchant gave");
+  if (!portalHtml.includes("Audit Cafe LLC")) fail("portal dashboard does not show the real business name");
+  const proc = portalHtml.match(/<section class="dash-processing[\s\S]*$/)?.[0] || "";
+  if (!proc.includes("is-example") || !proc.includes("Example data") || !proc.includes("not your account")) fail("portal processing figures are not labelled as example data");
+  if (/\sstyle="/.test(portalHtml)) fail("portal has an inline style attribute");
   const ref = loc.split("ref=")[1];
   const appPage = await fetch(base + "/portal/app/" + ref, { headers: { cookie: session.split(";")[0] } });
   const appHtml = await appPage.text();
@@ -221,6 +274,10 @@ if (submitted.status !== 303) {
     if (banned.test(afterHtml)) fail("merchant saw a supplier after admin push");
     if (!afterHtml.includes("We have the file and will write if we need a document.")) fail("merchant missed the visible update");
     if (!afterHtml.includes("Submitted")) fail("submitted status missing on the portal");
+    const dashAfter = await (await fetch(base + "/portal", { headers: { cookie: session.split(";")[0] } })).text();
+    if (!/class="light-chip is-live"[^>]*data-dash-chip><i aria-hidden="true"><\/i><span>Submitted</.test(dashAfter)) fail("portal dashboard status chip did not move to Submitted");
+    if (!/<li class="is-current" data-stage="2">/.test(dashAfter)) fail("portal timeline did not move to the Submitted stage");
+    if (banned.test(dashAfter)) fail("portal dashboard names a supplier after admin push");
     const field = new FormData();
     field.set("key", "audit_note");
     field.set("label", "Extra retail note");
@@ -242,7 +299,7 @@ if (submitted.status !== 303) {
     if (afterHtml.includes("manual-defense-1")) fail("push target leaked");
     const outbox = await fetch(base + "/admin/outbox", { headers: { cookie: cookieHeader } });
     const outHtml = await outbox.text();
-    if (!outHtml.includes("queued") || !outHtml.includes("info@paycoreos.com")) fail("outbox missing queued mail");
+    if (!outHtml.includes("queued") || !outHtml.includes("office@paycoreos.com")) fail("outbox missing queued mail");
     if (!outHtml.includes("Nothing is delivered") && !outHtml.includes("not being sent") && !outHtml.includes("Real email stays off")) {
       fail("outbox does not say delivery is off");
     }
@@ -369,52 +426,26 @@ if (declinedSubmit.status !== 303) {
 }
 
 const bookPage = html["/book"];
-const tcpa = bookPage.match(/<input[^>]*name="tcpa_consent"[^>]*>/);
-const recording = bookPage.match(/<input[^>]*name="recording_consent"[^>]*>/);
-if (!tcpa) fail("book page missing TCPA checkbox");
-else if (/\bchecked\b/.test(tcpa[0])) fail("TCPA checkbox is checked by default");
-if (!recording) fail("book page missing recording checkbox");
-else if (/\bchecked\b/.test(recording[0])) fail("recording checkbox is checked by default");
-if (!bookPage.includes("Florida law requires all parties")) fail("book page missing Florida recording notice");
-if (/<iframe|calendly|calendar\.google/i.test(bookPage)) fail("book page embeds a calendar");
-const slot = bookPage.match(/name="starts_at" value="([^"]+)"/)?.[1];
-if (!slot) fail("book page has no open slot");
-else {
-  const booking = new FormData();
-  booking.set("name", "Riley Booker");
-  booking.set("email", "riley@example.com");
-  booking.set("phone", "407-555-0177");
-  booking.set("business_name", "Riley Retail LLC");
-  booking.set("topic", "file-read");
-  booking.set("notes", "Call about a first account.");
-  booking.set("starts_at", slot);
-  booking.set("date", bookPage.match(/name="date" value="([^"]+)"/)?.[1] || "");
-  const booked = await fetch(base + "/book", { method: "POST", body: booking, redirect: "manual" });
-  const bookedLoc = booked.headers.get("location") || "";
-  if (booked.status < 300 || booked.status > 399 || !bookedLoc.includes("/thank-you?for=booking")) {
-    const err = await booked.text();
-    fail(`booking ${booked.status} ${bookedLoc} ${err.slice(0, 400)}`);
-  } else {
-    const thanksBook = await (await fetch(base + bookedLoc)).text();
-    if (!thanksBook.includes("Riley Booker") || !thanksBook.includes("Your time is saved.")) fail("booking confirmation missing");
-    if (thanksBook.includes("fee_paid")) fail("booking confirmation fired fee_paid");
-    if (!thanksBook.includes("You did not check the box")) fail("booking confirmation should record that TCPA was not checked");
-    if (!thanksBook.includes("You did not agree to a recording.")) fail("booking confirmation should record that recording consent was not checked");
-    const adminForm = new FormData();
-    adminForm.set("email", "admin@paycoreos.com");
-    adminForm.set("password", process.env.ADMIN_PASSWORD || "");
-    const adminLogin = await fetch(base + "/admin/login", { method: "POST", body: adminForm, redirect: "manual" });
-    const adminCookie = (adminLogin.headers.getSetCookie?.() || []).find((c) => c.startsWith("paycore_session="));
-    if (!adminCookie) fail("admin login for bookings failed");
-    else {
-      const adminBookings = await (await fetch(base + "/admin/bookings", { headers: { cookie: adminCookie.split(";")[0] } })).text();
-      if (!adminBookings.includes("Riley Booker")) fail("admin bookings missing the appointment");
-      if (!adminBookings.includes(">No<")) fail("admin bookings missing a consent column");
-      if (/name="webhook_enabled"[^>]*checked/.test(adminBookings)) fail("webhook is on by default");
-      if (!adminBookings.includes("booking.created")) fail("admin missing webhook documentation");
-      const dash = await (await fetch(base + "/admin", { headers: { cookie: adminCookie.split(";")[0] } })).text();
-      if (!dash.includes("Riley Booker")) fail("admin dashboard missing the upcoming appointment");
-    }
+if (!bookPage.includes("Book an appointment with PaycoreOS")) fail("book page heading");
+const bookLink = bookPage.match(/<a[^>]*data-booking-link[^>]*>/)?.[0] || "";
+if (!bookLink.includes('href="https://calendar.app.google/Lwcvrj17m8RUbNB89"')) fail("book page missing the Google Calendar booking link");
+if (!bookLink.includes('target="_blank"') || !bookLink.includes("noopener")) fail("booking link should open in a new tab with noopener");
+if (/<iframe/i.test(bookPage)) fail("book page should not frame the booking link (Safari refuses it)");
+if (/data-placeholder|TODO|todo-note/.test(bookPage)) fail("book page still shows the placeholder");
+if (/calendly/i.test(bookPage)) fail("book page uses Calendly");
+const bookCsp = (await fetch(base + "/book")).headers.get("content-security-policy") || "";
+if (bookCsp.includes("frame-src")) fail("CSP still allows frames that are no longer used");
+{
+  const adminForm = new FormData();
+  adminForm.set("email", "admin@paycoreos.com");
+  adminForm.set("password", process.env.ADMIN_PASSWORD || "");
+  const adminLogin = await fetch(base + "/admin/login", { method: "POST", body: adminForm, redirect: "manual" });
+  const adminCookie = (adminLogin.headers.getSetCookie?.() || []).find((c) => c.startsWith("paycore_session="));
+  if (!adminCookie) fail("admin login for bookings failed");
+  else {
+    const adminBookings = await fetch(base + "/admin/bookings", { headers: { cookie: adminCookie.split(";")[0] } });
+    if (adminBookings.status !== 200) fail(`admin bookings ${adminBookings.status}`);
+    if (!(await adminBookings.text()).includes("BOOKING_URL")) fail("admin bookings does not explain BOOKING_URL");
   }
 }
 const merged = new FormData();

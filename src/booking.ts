@@ -1,9 +1,9 @@
 import type { Context } from "hono";
-import { appShell, layout } from "./layout";
+import { appShell, layout, pageHero } from "./layout";
 import { queueEmail } from "./mail";
 import { pageSeo } from "./seo";
 import type { Env, SessionUser } from "./types";
-import { cleanText, EMAIL, esc, formatWhen, newId, nowIso } from "./util";
+import { BOOKING_URL, cleanText, EMAIL, esc, formatWhen, newId, nowIso } from "./util";
 
 type Ctx = Context<{ Bindings: Env; Variables: { user: SessionUser | null } }>;
 
@@ -281,10 +281,6 @@ async function listDays(db: D1Database, now = new Date()): Promise<DaySlots[]> {
   return [...byDay.values()];
 }
 
-function topicOptions(selected: string): string {
-  return BOOKING_TOPICS.map(([key, label]) => `<option value="${esc(key)}"${key === selected ? " selected" : ""}>${esc(label)}</option>`).join("");
-}
-
 function webhookUrlError(value: string): string | null {
   if (!value) return "";
   let url: URL;
@@ -335,66 +331,58 @@ async function pushWebhook(env: Env, row: BookingRow): Promise<{ status: string;
   }
 }
 
+const EXTERNAL = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M7 4H4.5A1.5 1.5 0 0 0 3 5.5v8A1.5 1.5 0 0 0 4.5 15h8a1.5 1.5 0 0 0 1.5-1.5V11M10 3h5v5M15 3 8 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function bookingCard(): string {
+  const days = ["M", "T", "W", "T", "F"];
+  const open = [[1, 3], [0, 2, 3], [1], [0, 1, 3], [2]];
+  const calendar = days
+    .map((d, i) => `<div class="bc-day"><b>${d}</b>${[0, 1, 2, 3].map((n) => `<i${open[i].includes(n) ? ' class="on"' : ""}></i>`).join("")}</div>`)
+    .join("");
+  const display = BOOKING_URL.replace(/^https:\/\//, "");
+  return `<div class="book-launch">
+        <div class="bl-body">
+          <p class="eyebrow">Google Calendar</p>
+          <h2>Pick a time that works for you</h2>
+          <p>The PaycoreOS booking page opens in a new tab. Choose an appointment type and an open time, then confirm. Google Calendar sends the confirmation by email.</p>
+          <a class="btn-p btn-lg" href="${esc(BOOKING_URL)}" target="_blank" rel="noopener noreferrer" data-booking-link>Book an appointment ${EXTERNAL}<span class="sr-only"> (opens in a new tab)</span></a>
+          <p class="bl-link">Or open the link directly:<br><a href="${esc(BOOKING_URL)}" target="_blank" rel="noopener noreferrer">${esc(display)}<span class="sr-only"> (opens in a new tab)</span></a></p>
+        </div>
+        <div class="bl-visual" aria-hidden="true">
+          <div class="bc-head"><span></span><span></span><span></span></div>
+          <div class="bc-grid">${calendar}</div>
+        </div>
+      </div>`;
+}
+
 export async function bookPage(c: Ctx, state?: { errors?: string[]; values?: Record<string, string> }): Promise<Response> {
   const url = new URL(c.req.url);
-  const values = state?.values || {};
-  const days = await listDays(c.env.DB);
-  const requested = values.date || url.searchParams.get("date") || "";
-  const selected = days.find((day) => day.key === requested) || days[0];
   const errors = state?.errors?.length
-    ? `<div class="errors" role="alert"><p>Fix the form before the time can be saved.</p><ul>${state.errors.map((item) => `<li>${esc(item)}</li>`).join("")}</ul></div>`
+    ? `<div class="errors" role="alert"><p>That time could not be saved.</p><ul>${state.errors.map((item) => `<li>${esc(item)}</li>`).join("")}</ul></div>`
     : "";
-  const dayNav = days.length
-    ? `<ul class="day-list">${days
-        .map(
-          (day) =>
-            `<li><a href="/book?date=${esc(day.key)}"${selected && day.key === selected.key ? ' aria-current="date"' : ""}>${esc(day.label)}</a></li>`,
-        )
-        .join("")}</ul>`
-    : "";
-  const slots = selected
-    ? `<fieldset class="slot-set"><legend>Open times on ${esc(selected.label)}</legend><div class="slot-grid">${selected.slots
-        .map(
-          (slot) =>
-            `<label class="slot"><input type="radio" name="starts_at" value="${esc(slot.startsAt)}"${slot.startsAt === values.starts_at ? " checked" : ""} required><span>${esc(slot.label)} ET</span></label>`,
-        )
-        .join("")}</div></fieldset><input type="hidden" name="date" value="${esc(selected.key)}">`
-    : `<p class="errors">No times are open right now. Call (407) 270-2502 or <a href="/contact">send a message</a>.</p>`;
-  const form = selected
-    ? `<form class="stack-form" method="post" action="/book">
-        ${slots}
-        <label>Name<input name="name" required autocomplete="name" value="${esc(values.name || "")}"></label>
-        <label>Email<input name="email" type="email" required autocomplete="email" value="${esc(values.email || "")}"></label>
-        <label>Phone<span class="help">A number PaycoreOS can call for this appointment.</span><input name="phone" type="tel" required autocomplete="tel" value="${esc(values.phone || "")}"></label>
-        <label>Business name<span class="help">Optional.</span><input name="business_name" autocomplete="organization" value="${esc(values.business_name || "")}"></label>
-        <label>What is the call about?
-          <select name="topic" required>
-            <option value="">Choose</option>
-            ${topicOptions(values.topic || "")}
-          </select>
-        </label>
-        <label>Note<span class="help">Optional.</span><textarea name="notes">${esc(values.notes || "")}</textarea></label>
-        <div class="legal-note">
-          <p>${esc(TCPA_TEXT)}</p>
-          <label class="check"><input type="checkbox" name="tcpa_consent" value="yes"> I agree to calls and texts as described above.</label>
-        </div>
-        <div class="legal-note">
-          <p>${esc(RECORDING_NOTICE)}</p>
-          <label class="check"><input type="checkbox" name="recording_consent" value="yes"> ${esc(RECORDING_CHECK)}</label>
-        </div>
-        <button class="btn-p" type="submit">Book this time</button>
-      </form>`
-    : slots;
-  const main = `<article class="wrap">
-    <header class="page-head">
-      <h1>Book a time with PaycoreOS</h1>
-      <p class="lede">Pick an open time. PaycoreOS will call then. The call is about 20 minutes. Times are Eastern. This page does not submit an application, and it does not charge the $39 fee.</p>
-    </header>
-    ${errors}
-    ${dayNav}
-    ${form}
-    <p class="home-call">Want to write instead? <a href="/contact">Contact PaycoreOS</a>. Ready to apply? <a href="/apply">Start the application</a>.</p>
-  </article>`;
+  const main = `${pageHero({
+    eyebrow: "Book an appointment",
+    h1: "Book an appointment with PaycoreOS",
+    lede: "Pick an open time on the PaycoreOS booking page in Google Calendar. This page does not submit an application, and it does not charge the $39 fee.",
+  })}
+  <section class="section">
+    <div class="container book-layout">
+      <div>
+        ${errors}
+        ${bookingCard()}
+      </div>
+      <aside class="side-card">
+        <h2>What to expect</h2>
+        <ul class="facts-list">
+          <li>The booking page opens in Google Calendar, in a new tab.</li>
+          <li>Each appointment type shows how long it runs and how you meet.</li>
+          <li>Google Calendar emails the confirmation.</li>
+          <li>Booking does not submit an application and does not charge the $39 fee.</li>
+        </ul>
+        <p class="after-actions">Want to write instead? <a href="/contact">Contact PaycoreOS</a>. Ready to apply? <a href="/apply">Start the application</a>.</p>
+      </aside>
+    </div>
+  </section>`;
   const seo = pageSeo("/book");
   if (!seo) throw new Error("missing seo for /book");
   return c.html(layout({ hostname: url.hostname, seo, main }), state?.errors?.length ? 400 : 200);
@@ -510,7 +498,7 @@ export async function bookingThanks(db: D1Database, id: string): Promise<string>
         }>()
     : null;
   if (!row || row.status !== "scheduled") {
-    return `<p>We could not find that appointment. <a href="/book">Book a time</a>.</p>
+    return `<p>We could not find that appointment. <a href="/book">Book an appointment</a>.</p>
       <p>This page is not a payment receipt. The $39 application fee is not collected here.</p>`;
   }
   const tcpa =
@@ -618,6 +606,7 @@ export async function bookingsAdmin(c: Ctx, error = ""): Promise<Response> {
   const slotOptions = SLOT_CHOICES.map((n) => `<option value="${n}"${n === settings.slotMinutes ? " selected" : ""}>${n} minutes</option>`).join("");
   const body = `<h1>Bookings</h1>
     ${error ? `<p class="errors" role="alert">${esc(error)}</p>` : ""}
+    <p class="ok">The public <a href="/book">/book</a> page now links to the Google Calendar booking page set in <code>BOOKING_URL</code> (src/config.ts). The weekly hours below no longer drive the public page; this list keeps appointments saved before that change.</p>
     <p class="help">Public times come from the weekly hours below. The first setup is Monday through Friday, 9:00 a.m. to 5:00 p.m. Eastern, in 30-minute slots, with 4 hours' notice and 14 days ahead. Confirm or change that before customers rely on it. The CRM webhook is off until you turn it on. There is no Twilio connection in this app.</p>
     <h2>Saved appointments</h2>
     <table><thead><tr><th>When</th><th>Who</th><th>Topic</th><th>TCPA</th><th>Recording</th><th>Webhook</th><th></th></tr></thead>
