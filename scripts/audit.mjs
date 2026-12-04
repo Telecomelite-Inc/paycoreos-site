@@ -34,14 +34,28 @@ for (const path of pages) {
   if (!header.includes('href="/book"') || !header.includes("Book an appointment")) fail(`${path} header missing Book an appointment`);
   if (banned.test(text)) fail(`${path} names a supplier`);
   if (/stripe|js\.stripe|pk_live|pk_test/i.test(text)) fail(`${path} mentions Stripe`);
+  if (/\sstyle="/.test(text)) fail(`${path} has an inline style attribute (blocked by the CSP)`);
+  const plain = text.replace(/<[^>]+>/g, "");
+  const calcBlocks = text.match(/<section[^>]*data-calc-section[\s\S]*?<\/section>/g) || [];
+  for (const block of calcBlocks) {
+    if (!block.includes("Estimate only.") || !/not a quote/i.test(block)) fail(`${path} calculator missing the estimate-only disclaimer`);
+    if (!block.includes('href="/book"') || !/href="\/apply/.test(block)) fail(`${path} calculator missing apply or book CTA`);
+  }
+  const outsideCalc = text.replace(/<section[^>]*data-calc-section[\s\S]*?<\/section>/g, "");
   const boardingPages = new Set(["/about", "/call-centers", "/ecommerce", "/retail", "/restaurants", "/switching", "/startups", "/declined"]);
   if (text.includes("98%") && !boardingPages.has(path)) fail(`${path} has 98%`);
-  if (boardingPages.has(path) && path !== "/about" && !text.includes("98% boarding success across hundreds of applications since 2013")) {
+  if (boardingPages.has(path) && path !== "/about" && !plain.includes("98% boarding success across hundreds of applications since 2013")) {
     fail(`${path} has 98% without the basis`);
   }
-  if (path !== "/apply" && path !== "/about" && /\d+(\.\d+)?%/.test(text.replace(/98%/g, ""))) fail(`${path} has a percent`);
+  if (path !== "/apply" && path !== "/about" && /\d+(\.\d+)?%/.test(outsideCalc.replace(/<[^>]+>/g, "").replace(/98%/g, ""))) fail(`${path} has a percent outside the calculator`);
 }
-if (!html["/about"].includes("98% boarding success across hundreds of applications since 2013")) fail("about missing 98% basis");
+if (!html["/about"].replace(/<[^>]+>/g, "").includes("98% boarding success across hundreds of applications since 2013")) fail("about missing 98% basis");
+for (const path of ["/", "/services", "/call-centers", "/ecommerce", "/retail", "/restaurants", "/switching"]) {
+  if (!html[path].includes("data-calc-section")) fail(`${path} missing the savings calculator`);
+}
+for (const path of ["/startups", "/declined", "/dispute-defense", "/about", "/contact"]) {
+  if (html[path].includes("data-calc-section")) fail(`${path} should not show the savings calculator`);
+}
 for (const path of ["/", "/services", "/ecommerce", "/call-centers"]) {
   if (!html[path].includes("Authorize.Net") || !html[path].includes("NMI")) fail(`${path} missing gateways`);
   if (!/gateway/i.test(html[path])) fail(`${path} missing gateway`);
@@ -95,7 +109,17 @@ if (html["/dispute-defense"].includes("98%")) fail("defense page has 98%");
 if (html["/dispute-defense"].includes("Start a processing application")) fail("upsell is on the defense page");
 if (!html["/"].includes('href="/declined"') && !html["/"].includes("href=\"/declined?")) fail("home missing declined path");
 if (!html["/"].includes("Merchant processing")) fail("home missing eyebrow");
-if (!html["/"].includes("Illustration of the PaycoreOS merchant portal.")) fail("home missing hero graphic");
+{
+  const hero = html["/"].match(/<header class="hero-home">[\s\S]*?<div class="hero-base">/)?.[0] || "";
+  if (!hero.includes("data-dash-live")) fail("home hero missing the live dashboard demo");
+  if (!hero.includes("Example data") || !hero.includes("not a real merchant")) fail("home hero dashboard is not labelled as example data");
+  if (!hero.includes("data-dash-pause")) fail("home hero dashboard has no pause control");
+  if (!/role="region" aria-label="Example merchant dashboard/.test(hero)) fail("home hero dashboard missing its region label");
+  if (!hero.includes("Underwriting: live")) fail("home hero missing status chips");
+  if (/<img[^>]*portal/i.test(hero)) fail("home hero dashboard should not be a static image");
+  const dashJs = await fetch(base + "/dashboard.js");
+  if (dashJs.status !== 200 || !(await dashJs.text()).includes("prefers-reduced-motion")) fail("dashboard.js missing or ignores reduced motion");
+}
 if ((html["/"].match(/class="btn-p btn-lg"/g) || []).length !== 2) fail("home should have Apply in the hero and the closing band");
 if (!html["/"].includes("Want a read on the file first?")) fail("home missing call line");
 if ((html["/"].match(/class="btn-s btn-lg" href="\/book"/g) || []).length !== 2) fail("home should offer Book an appointment in the hero and the closing band");
@@ -202,6 +226,14 @@ if (submitted.status !== 303) {
   const portalHtml = await portal.text();
   if (portal.status !== 200) fail(`portal ${portal.status}`);
   if (banned.test(portalHtml)) fail("portal names a supplier");
+  for (const part of ["Application status", "Account", "Activity", "Volume", "Deposits", "Chargebacks and disputes", "Statements", "Merchant ID (MID)"]) {
+    if (!portalHtml.includes(part)) fail(`portal dashboard missing ${part}`);
+  }
+  if (!portalHtml.includes("MID123456")) fail("portal dashboard does not show the MID the merchant gave");
+  if (!portalHtml.includes("Audit Cafe LLC")) fail("portal dashboard does not show the real business name");
+  const proc = portalHtml.match(/<section class="dash-processing[\s\S]*$/)?.[0] || "";
+  if (!proc.includes("is-example") || !proc.includes("Example data") || !proc.includes("not your account")) fail("portal processing figures are not labelled as example data");
+  if (/\sstyle="/.test(portalHtml)) fail("portal has an inline style attribute");
   const ref = loc.split("ref=")[1];
   const appPage = await fetch(base + "/portal/app/" + ref, { headers: { cookie: session.split(";")[0] } });
   const appHtml = await appPage.text();
@@ -242,6 +274,10 @@ if (submitted.status !== 303) {
     if (banned.test(afterHtml)) fail("merchant saw a supplier after admin push");
     if (!afterHtml.includes("We have the file and will write if we need a document.")) fail("merchant missed the visible update");
     if (!afterHtml.includes("Submitted")) fail("submitted status missing on the portal");
+    const dashAfter = await (await fetch(base + "/portal", { headers: { cookie: session.split(";")[0] } })).text();
+    if (!/class="light-chip is-live"[^>]*data-dash-chip><i aria-hidden="true"><\/i><span>Submitted</.test(dashAfter)) fail("portal dashboard status chip did not move to Submitted");
+    if (!/<li class="is-current" data-stage="2">/.test(dashAfter)) fail("portal timeline did not move to the Submitted stage");
+    if (banned.test(dashAfter)) fail("portal dashboard names a supplier after admin push");
     const field = new FormData();
     field.set("key", "audit_note");
     field.set("label", "Extra retail note");
