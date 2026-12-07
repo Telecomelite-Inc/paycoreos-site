@@ -346,6 +346,7 @@ function bookingCard(url = BOOKING_URL, review = false): string {
           <p class="eyebrow">Google Calendar</p>
           <h2>Pick a time that works for you</h2>
           <p>The PaycoreOS booking page opens in a new tab. Choose an appointment type and an open time, then confirm. Google Calendar sends the confirmation by email.</p>
+          ${review ? `<p class="bl-note" data-review-note>When you book, type “Statement review” in the notes so we can prepare.</p>` : ""}
           <a class="btn-p btn-lg" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-booking-link>${review ? "Book a statement review" : "Book an appointment"} ${EXTERNAL}<span class="sr-only"> (opens in a new tab)</span></a>
           <p class="bl-link">Or open the link directly:<br><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(display)}<span class="sr-only"> (opens in a new tab)</span></a></p>
         </div>

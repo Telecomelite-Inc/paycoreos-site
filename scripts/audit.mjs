@@ -94,7 +94,7 @@ if (/high-risk|offshore|nutra|quantic|0\.38|94%/i.test(Object.values(html).join(
   const hero = html["/"].match(/<header class="hero-home">[\s\S]*?<div class="hero-base">/)?.[0] || "";
   const trust = hero.match(/<ul class="trust-row[^"]*" data-trust[\s\S]*?<\/ul>/)?.[0] || "";
   const labels = [...trust.matchAll(/<span>([^<]+)<\/span><\/li>/g)].map((m) => m[1]);
-  if (JSON.stringify(labels) !== JSON.stringify(["Funding in 24–72 hours", "Dedicated rep, no call center"])) fail(`home trust row should be exactly the two approved signals, got ${JSON.stringify(labels)}`);
+  if (JSON.stringify(labels) !== JSON.stringify(["Funding in 24–72 hours", "Dedicated rep, real person"])) fail(`home trust row should be exactly the two approved signals, got ${JSON.stringify(labels)}`);
   if (/\bPCI\b|certified|certification|accredit|badge/i.test(Object.values(html).join("\n").replace(/<[^>]+>/g, " "))) fail("a certification or badge claim is on a public page");
 }
 for (const path of pages) {
@@ -113,6 +113,8 @@ for (const path of pages) {
   if (/<iframe/i.test(book) || /type="file"/.test(book)) fail("/book?topic=statement-review has an iframe or an upload");
   if (!/href="https:\/\/calendar\.app\.google\/[^"]+" target="_blank" rel="noopener noreferrer" data-booking-link/.test(book)) fail("/book?topic=statement-review should link out to the booking page in a new tab");
   if (!book.includes('rel="canonical" href="https://paycoreos.com/book"')) fail("/book?topic=statement-review canonical");
+  if (!/data-review-note>When you book, type “Statement review” in the notes so we can prepare\.<\/p>\s*<a class="btn-p btn-lg"[^>]*data-booking-link/.test(book)) fail("/book?topic=statement-review missing the notes line next to the booking button");
+  if ((await (await fetch(base + "/book")).text()).includes("data-review-note")) fail("/book shows the statement review notes line without the topic");
 }
 const ld = html["/"].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
 if (!ld) fail("json-ld script missing");

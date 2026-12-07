@@ -31,7 +31,7 @@ export const STATEMENT_REVIEW_BOOKING_URL = BOOKING_URL;
 export type TrustSignal = { label: string; icon?: "clock" | "rep" | "shield"; image?: string; alt?: string; href?: string };
 export const TRUST_SIGNALS: readonly TrustSignal[] = [
   { label: "Funding in 24–72 hours", icon: "clock" },
-  { label: "Dedicated rep, no call center", icon: "rep" },
+  { label: "Dedicated rep, real person", icon: "rep" },
 ];
 
 // Savings calculator (home, /services, and the processing landing pages except

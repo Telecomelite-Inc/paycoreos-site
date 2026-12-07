@@ -643,6 +643,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
 .book-launch .btn-p { background: var(--lime); border-color: var(--lime); color: var(--ink); }
 .book-launch .btn-p:hover { background: var(--lime-hi); border-color: var(--lime-hi); }
 .book-launch .bl-link { margin: 16px 0 0; font-size: 0.9rem; }
+.book-launch .bl-note { margin: -6px 0 20px; padding: 12px 16px; border-left: 3px solid var(--lime); border-radius: 0 12px 12px 0; background: rgba(166, 226, 126, 0.1); color: var(--on-dark); font-weight: 500; }
 .book-launch .bl-link a { display: inline-block; color: #fff; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .bl-visual { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 18px; }
 .bc-head { display: flex; gap: 6px; margin-bottom: 16px; }
