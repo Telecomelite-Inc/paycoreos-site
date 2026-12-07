@@ -141,8 +141,6 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Card-not-present processing for call centers",
         sub: "For a floor that takes the card over the phone, not at a counter.",
         applyHref: apply("/apply?vertical=call-centers"),
-        calculator: true,
-        params: url.searchParams,
         image: "/assets/home/home-call-centers.webp",
         alt: "Call center agents wearing headsets",
         painTitle: "The card is on the phone",
@@ -214,7 +212,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         image: "/assets/home/home-take-payment.webp",
         alt: "Hand tapping a card on an unbranded reader",
         painTitle: "The statement is the file",
-        pain: `<p>Bring the processing statement with the application. PaycoreOS reads it with the rest of the file. This page does not quote a processing rate.</p>`,
+        pain: `<p>Bring the processing statement with the application. PaycoreOS reads it with the rest of the file. We don't publish fixed rates. Your rate depends on underwriting. The calculator uses an example rate to show potential savings.</p>`,
         story: `<h2>Choose the business</h2>
         <div class="card-grid">
           ${["call-centers", "ecommerce", "retail", "restaurants"]
@@ -369,7 +367,7 @@ function servicesPage(apply: (href: string) => string, params: URLSearchParams):
   return `${pageHero({
     eyebrow: COMPANY,
     h1: "Merchant processing, gateways, point of sale, and dispute defense",
-    lede: "Capabilities only. We match the account, the gateway or terminal, and dispute defense to the way you take payments. We do not publish a processing rate.",
+    lede: "Capabilities only. We match the account, the gateway or terminal, and dispute defense to the way you take payments. We don't publish fixed rates. Your rate depends on underwriting. The calculator uses an example rate to show potential savings.",
     actions: `<a class="btn-p btn-lg" href="${esc(apply("/apply"))}">Apply ${ARROW}</a><a class="btn-s btn-lg" href="${esc(apply("/book"))}">Book an appointment</a>`,
     aside: `<nav class="hero-index" aria-label="On this page">
       <p class="hero-index-label">On this page</p>
@@ -533,8 +531,8 @@ function homePage(apply: (href: string) => string, params: URLSearchParams): str
   return `<header class="hero-home">
     <div class="hero-home-copy">
       <p class="hero-pill rise"><b>Since 2013</b><span>Merchant processing</span></p>
-      <h1 class="rise rise-1">Processing, point of sale, and dispute defense.</h1>
-      <p class="home-sub rise rise-2">For call centers, online stores, retailers, and restaurants. Already processing, just starting, or declined by a big bank.</p>
+      <h1 class="rise rise-1">Payments infrastructure that accepts, settles and defends.</h1>
+      <p class="home-sub rise rise-2">Processing, point of sale, and dispute defense for call centers, online stores, retailers, and restaurants. Already processing, just starting, or declined by a big bank.</p>
       <div class="home-cta rise rise-3">
         <a class="btn-p btn-lg" href="${esc(apply("/apply"))}">Apply ${ARROW}</a>
         <a class="btn-s btn-lg" href="${esc(apply("/book"))}">Book an appointment</a>
@@ -543,7 +541,7 @@ function homePage(apply: (href: string) => string, params: URLSearchParams): str
       <ul class="hero-chips rise rise-3" aria-label="Service status">
         <li>${lightChip("Underwriting: live", "live")}</li>
         <li>${lightChip("Merchant portal: live", "live")}</li>
-        <li>${lightChip("Gateways: Authorize.Net · NMI", "idle")}</li>
+        <li>${lightChip("Gateway: Authorize.Net or NMI", "idle")}</li>
       </ul>
     </div>
     <div class="hero-visual settle">

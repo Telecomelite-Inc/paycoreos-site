@@ -43,19 +43,27 @@ for (const path of pages) {
   }
   const outsideCalc = text.replace(/<section[^>]*data-calc-section[\s\S]*?<\/section>/g, "");
   const boardingPages = new Set(["/about", "/call-centers", "/ecommerce", "/retail", "/restaurants", "/switching", "/startups", "/declined"]);
-  if (text.includes("98%") && !boardingPages.has(path)) fail(`${path} has 98%`);
+  if (/(^|[^\d.])98%/.test(plain) && !boardingPages.has(path)) fail(`${path} has 98%`);
   if (boardingPages.has(path) && path !== "/about" && !plain.includes("98% boarding success across hundreds of applications since 2013")) {
     fail(`${path} has 98% without the basis`);
   }
   if (path !== "/apply" && path !== "/about" && /\d+(\.\d+)?%/.test(outsideCalc.replace(/<[^>]+>/g, "").replace(/98%/g, ""))) fail(`${path} has a percent outside the calculator`);
 }
 if (!html["/about"].replace(/<[^>]+>/g, "").includes("98% boarding success across hundreds of applications since 2013")) fail("about missing 98% basis");
-for (const path of ["/", "/services", "/call-centers", "/ecommerce", "/retail", "/restaurants", "/switching"]) {
+for (const path of ["/", "/services", "/ecommerce", "/retail", "/restaurants", "/switching"]) {
   if (!html[path].includes("data-calc-section")) fail(`${path} missing the savings calculator`);
 }
-for (const path of ["/startups", "/declined", "/dispute-defense", "/about", "/contact"]) {
+for (const path of ["/call-centers", "/startups", "/declined", "/dispute-defense", "/about", "/contact"]) {
   if (html[path].includes("data-calc-section")) fail(`${path} should not show the savings calculator`);
 }
+const RATE_LINE = "We don't publish fixed rates. Your rate depends on underwriting. The calculator uses an example rate to show potential savings.";
+for (const path of ["/services", "/switching"]) {
+  if (!html[path].replace(/&#39;|&#x27;|&apos;/g, "'").includes(RATE_LINE)) fail(`${path} missing the fixed-rates line`);
+}
+if (/publish a processing rate|quote a processing rate/i.test(Object.values(html).join("\n"))) fail("old processing-rate wording is still on a page");
+if (!/<h1[^>]*>Payments infrastructure that accepts, settles and defends\.<\/h1>/.test(html["/"])) fail("home h1");
+if (!html["/"].includes("<title>PaycoreOS | Payments infrastructure that accepts, settles and defends</title>")) fail("home title");
+if (!/Processing, point of sale, and dispute defense for/.test(html["/"])) fail("home subline should name the three services");
 for (const path of ["/", "/services", "/ecommerce", "/call-centers"]) {
   if (!html[path].includes("Authorize.Net") || !html[path].includes("NMI")) fail(`${path} missing gateways`);
   if (!/gateway/i.test(html[path])) fail(`${path} missing gateway`);
@@ -115,7 +123,8 @@ if (!html["/"].includes("Merchant processing")) fail("home missing eyebrow");
   if (!hero.includes("Example data") || !hero.includes("not a real merchant")) fail("home hero dashboard is not labelled as example data");
   if (!hero.includes("data-dash-pause")) fail("home hero dashboard has no pause control");
   if (!/role="region" aria-label="Example merchant dashboard/.test(hero)) fail("home hero dashboard missing its region label");
-  if (!hero.includes("Underwriting: live")) fail("home hero missing status chips");
+  if (!hero.includes("Underwriting: live") || !hero.includes("Merchant portal: live")) fail("home hero missing status chips");
+  if (!hero.includes("Gateway: Authorize.Net or NMI") || hero.includes("Gateways:")) fail("home hero gateway chip should read 'Gateway: Authorize.Net or NMI'");
   if (/<img[^>]*portal/i.test(hero)) fail("home hero dashboard should not be a static image");
   const dashJs = await fetch(base + "/dashboard.js");
   if (dashJs.status !== 200 || !(await dashJs.text()).includes("prefers-reduced-motion")) fail("dashboard.js missing or ignores reduced motion");

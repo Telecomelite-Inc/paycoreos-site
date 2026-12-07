@@ -119,7 +119,7 @@ export function termsHtml(): string {
   <p>The pay button is off until our fee account is ready to take the charge. If you do not see a way to pay, we are not charging you. The fee is not collected until the fee account is ready.</p>
   <p>The card charge, when the fee account is ready, is made by ${COMPANY}. The statement description is intended to read as a PaycoreOS application fee. Checkout shows the amount before you pay.</p>
   <h2>No guaranteed result</h2>
-  <p>Approval, reserves, funding speed, and whether a dispute tool can be turned on all depend on the file and on the company that receives it. We do not publish a processing rate, a range, or a percent. Nothing on the website is a promise of those outcomes. A time such as 24 to 72 business hours describes our usual pace. It is not a guarantee.</p>
+  <p>Approval, reserves, funding speed, and whether a dispute tool can be turned on all depend on the file and on the company that receives it. We don't publish fixed rates. Your rate depends on underwriting. The savings calculator on some pages uses an example rate to show potential savings. That example is not a quote, not an offer, and not the rate your business will get. Nothing on the website is a promise of those outcomes. A time such as 24 to 72 business hours describes our usual pace. It is not a guarantee.</p>
   <h2>The portal</h2>
   <p>After you apply, you get a portal. It shows the timeline, accepts uploads, and lets you open a ticket.</p>
   <p>We email you from an address on paycoreos.com when a merchant-visible update is posted. Those messages are stored and marked to send. Internal notes are not emailed and do not appear on the timeline.</p>

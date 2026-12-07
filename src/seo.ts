@@ -11,10 +11,10 @@ export type PageSeo = {
 export const PAGES: PageSeo[] = [
   {
     path: "/",
-    title: "PaycoreOS | Processing, point of sale, and dispute defense",
+    title: "PaycoreOS | Payments infrastructure that accepts, settles and defends",
     description:
       "Processing, point of sale, and dispute defense for call centers, online stores, retailers, and restaurants. Already processing, a new business, or declined by a big bank. The application fee is $39.",
-    h1: "Processing, point of sale, and dispute defense.",
+    h1: "Payments infrastructure that accepts, settles and defends.",
   },
   {
     path: "/call-centers",
@@ -181,7 +181,7 @@ export function llmsTxt(): string {
 
 > ${COMPANY}. PaycoreOS places call centers, online stores, retailers, and restaurants into merchant processing, point of sale, and Visa and Mastercard dispute defense. One application. The form matches the business. A real person submits it.
 
-PaycoreOS has done this work since 2013. The application fee is $39. It is charged only after the form, and it is not collected until the fee account is ready. PaycoreOS does not publish a processing rate.
+PaycoreOS has done this work since 2013. The application fee is $39. It is charged only after the form, and it is not collected until the fee account is ready. PaycoreOS does not publish fixed rates. A rate depends on underwriting. The savings calculator uses an example rate to show potential savings; it is not a quote.
 
 ## Who it is for
 
@@ -214,7 +214,7 @@ Book an appointment: ${SITE_ORIGIN}/book
 
 ## Pages
 
-- [Home](${SITE_ORIGIN}/): Processing, point of sale, and dispute defense
+- [Home](${SITE_ORIGIN}/): Payments infrastructure that accepts, settles and defends. Processing, point of sale, and dispute defense.
 - [Call centers](${SITE_ORIGIN}/call-centers): Card-not-present processing for call centers
 - [eCommerce](${SITE_ORIGIN}/ecommerce): Gateway, checkout, and chargeback defense for online stores
 - [Retail](${SITE_ORIGIN}/retail): In-person processing and POS for retail

@@ -21,9 +21,9 @@ export const POSTAL_CODE = "32803";
 export const LOCALITY = `${CITY}, ${REGION} ${POSTAL_CODE}`;
 export const ADDRESS = `${STREET}, ${LOCALITY}`;
 
-// Savings calculator (home, /services, processing landing pages).
-// TODO(PENDING): Ryan to confirm. These are EXAMPLE comparison rates for an
-// estimate only. They are not a quote, not an offer, and not a PaycoreOS rate.
+// Savings calculator (home, /services, and the processing landing pages except
+// /call-centers). Approved by Ryan as EXAMPLE comparison rates for an estimate
+// only. They are not a quote, not an offer, and not a PaycoreOS rate.
 export const CALC_EXAMPLE_RATE_PERCENT = 2.39;
 export const CALC_EXAMPLE_PER_TXN_CENTS = 10;
 // Starting values in the calculator inputs. The merchant replaces them.

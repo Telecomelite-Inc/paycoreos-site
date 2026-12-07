@@ -238,8 +238,8 @@ html:not(.js-nav) .has-menu:focus-within .mega { display: grid; }
 .hero-home { padding: clamp(48px, 7vw, 92px) 0 0; text-align: center; }
 .hero-home-copy { max-width: 980px; margin: 0 auto; padding: 0 var(--gutter); }
 .hero-home h1 {
-  font-size: clamp(2.6rem, 6.2vw, 4.75rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 500;
-  margin: 0 auto 20px; max-width: 15ch;
+  font-size: clamp(2.5rem, 5.6vw, 4.5rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 500;
+  margin: 0 auto 20px; max-width: 16em; text-wrap: balance;
   background: linear-gradient(180deg, #ffffff 30%, #c9dcd3 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
