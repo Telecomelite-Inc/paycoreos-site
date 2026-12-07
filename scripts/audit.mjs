@@ -69,7 +69,51 @@ for (const path of ["/", "/services", "/ecommerce", "/call-centers"]) {
   if (!/gateway/i.test(html[path])) fail(`${path} missing gateway`);
 }
 if (/Authorize\.Net processor|NMI processor/i.test(Object.values(html).join("\n"))) fail("gateway called a processor");
-if (/high-risk|offshore|nutra|quantic|0\.38|94%/i.test(Object.values(html).join("\n"))) fail("old marketing claim is still on a public page");
+const FAQ_BLOCK = /<section[^>]*data-faq[\s\S]*?<\/section>|<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@type":"FAQPage"[\s\S]*?<\/script>/g;
+if (/high-risk|offshore|nutra|quantic|0\.38|94%/i.test(Object.values(html).join("\n").replace(FAQ_BLOCK, ""))) fail("old marketing claim is still on a public page (high-risk is allowed only in the FAQ)");
+{
+  const faqPages = ["/call-centers", "/declined", "/dispute-defense", "/services"];
+  for (const path of pages) {
+    const has = html[path].includes("data-faq");
+    if (faqPages.includes(path) !== has) fail(`${path} ${has ? "should not have" : "is missing"} the high-risk FAQ`);
+  }
+  for (const path of faqPages) {
+    const block = html[path].match(/<section[^>]*data-faq[\s\S]*?<\/section>/)?.[0] || "";
+    const questions = [...block.matchAll(/<summary><span>([^<]+)<\/span>/g)].map((m) => m[1].replace(/&#39;/g, "'").replace(/&amp;/g, "&"));
+    if (questions.length !== 10) fail(`${path} FAQ should have 10 questions, has ${questions.length}`);
+    if ((block.match(/<details class="faq-item"/g) || []).length !== 10) fail(`${path} FAQ items should be details elements`);
+    const text = block.replace(/<[^>]+>/g, " ");
+    if (/\d+(\.\d+)?\s*%|guarantee|promise(?! of approval| that funds)/i.test(text)) fail(`${path} FAQ has a percent, a guarantee, or a promise`);
+    if (/\$\s*\d/.test(text)) fail(`${path} FAQ quotes a dollar amount`);
+    const ld = [...html[path].matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d["@type"] === "FAQPage");
+    if (!ld) fail(`${path} missing FAQPage structured data`);
+    else if (JSON.stringify(ld.mainEntity.map((q) => q.name)) !== JSON.stringify(questions)) fail(`${path} FAQPage data does not match the visible questions`);
+  }
+}
+{
+  const hero = html["/"].match(/<header class="hero-home">[\s\S]*?<div class="hero-base">/)?.[0] || "";
+  const trust = hero.match(/<ul class="trust-row[^"]*" data-trust[\s\S]*?<\/ul>/)?.[0] || "";
+  const labels = [...trust.matchAll(/<span>([^<]+)<\/span><\/li>/g)].map((m) => m[1]);
+  if (JSON.stringify(labels) !== JSON.stringify(["Funding in 24–72 hours", "Dedicated rep, no call center"])) fail(`home trust row should be exactly the two approved signals, got ${JSON.stringify(labels)}`);
+  if (/\bPCI\b|certified|certification|accredit|badge/i.test(Object.values(html).join("\n").replace(/<[^>]+>/g, " "))) fail("a certification or badge claim is on a public page");
+}
+for (const path of pages) {
+  const has = html[path].includes("data-statement-review");
+  const want = ["/", "/services", "/switching"].includes(path);
+  if (want !== has) fail(`${path} ${has ? "should not have" : "is missing"} the statement review CTA`);
+  if (!has) continue;
+  const block = html[path].match(/<section[^>]*data-statement-review[\s\S]*?<\/section>/)?.[0] || "";
+  if (!block.includes("Get a free statement review") || !block.includes('href="/book?topic=statement-review"')) fail(`${path} statement review CTA copy or link`);
+  if (/type="file"|<form/i.test(block)) fail(`${path} statement review must be a booking link, not an upload`);
+}
+{
+  const res = await fetch(base + "/book?topic=statement-review");
+  const book = await res.text();
+  if (res.status !== 200 || !/<h1[^>]*>Book a free statement review<\/h1>/.test(book)) fail("/book?topic=statement-review heading");
+  if (/<iframe/i.test(book) || /type="file"/.test(book)) fail("/book?topic=statement-review has an iframe or an upload");
+  if (!/href="https:\/\/calendar\.app\.google\/[^"]+" target="_blank" rel="noopener noreferrer" data-booking-link/.test(book)) fail("/book?topic=statement-review should link out to the booking page in a new tab");
+  if (!book.includes('rel="canonical" href="https://paycoreos.com/book"')) fail("/book?topic=statement-review canonical");
+}
 const ld = html["/"].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
 if (!ld) fail("json-ld script missing");
 else {

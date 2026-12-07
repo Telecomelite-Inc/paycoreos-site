@@ -1,6 +1,8 @@
 import { withQuery } from "./attr";
 import { savingsCalculator } from "./calculator";
+import { TRUST_SIGNALS, type TrustSignal } from "./config";
 import { heroDashboard } from "./dashboard";
+import { highRiskFaq } from "./faq";
 import { ARROW, pageHero } from "./layout";
 import { pageSeo, type PageSeo } from "./seo";
 import { categoryLabel, COMPANY, EMAIL, esc, feeBox, LOCALITY, PHONE_DISPLAY, PHONE_TEL, STREET } from "./util";
@@ -42,7 +44,7 @@ function storyRows(html: string): string {
 
 function offerPage(
   apply: (href: string) => string,
-  opts: { h1: string; sub: string; applyHref: string; image: string; alt: string; painTitle: string; pain: string; story: string; boarding?: boolean; calculator?: boolean; params?: URLSearchParams },
+  opts: { h1: string; sub: string; applyHref: string; image: string; alt: string; painTitle: string; pain: string; story: string; boarding?: boolean; calculator?: boolean; review?: boolean; faq?: boolean; params?: URLSearchParams },
 ): string {
   const href = esc(opts.applyHref);
   const proof =
@@ -86,7 +88,48 @@ function offerPage(
     <div class="container story">${storyRows(opts.story)}</div>
   </section>
   ${opts.calculator ? savingsCalculator({ apply, applyHref: opts.applyHref, params: opts.params, alt: true }) : ""}
+  ${opts.review ? statementReview(apply, true) : ""}
+  ${opts.faq ? highRiskFaq({ bookHref: apply("/book"), alt: true }) : ""}
   ${ctaBand(apply, { title: "Start the application", applyHref: opts.applyHref })}`;
+}
+
+const REVIEW_ICON = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M14 3v5h5v2"/><path d="M8.5 9h3M8.5 13h3"/><circle cx="16.5" cy="16.5" r="3.5"/><path d="m19 19 2 2"/></svg>`;
+
+function statementReview(apply: (href: string) => string, alt = false): string {
+  return `<section class="section review-section${alt ? " alt" : ""}" data-statement-review aria-labelledby="review-h">
+    <div class="container">
+      <div class="review-card on-dark reveal">
+        <span class="review-icon" aria-hidden="true">${REVIEW_ICON}</span>
+        <div class="review-copy">
+          <p class="eyebrow">Statement review</p>
+          <h2 id="review-h">Get a free statement review</h2>
+          <p>Book a call, bring your latest processing statement, and we'll show you what you're really paying.</p>
+        </div>
+        <div class="review-actions">
+          <a class="btn-p review-btn" href="${esc(apply("/book?topic=statement-review"))}">Book a statement review ${ARROW}</a>
+          <p class="review-note">It's a call. Nothing is uploaded on this site.</p>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+const TRUST_ICONS: Record<NonNullable<TrustSignal["icon"]>, string> = {
+  clock: `<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>`,
+  rep: `<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>`,
+  shield: `<path d="M12 3 19 6v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6Z"/><path d="m9 12 2 2 4-4"/>`,
+};
+
+function trustRow(): string {
+  if (!TRUST_SIGNALS.length) return "";
+  const items = TRUST_SIGNALS.map((signal) => {
+    const media = signal.image
+      ? `<img class="trust-badge" src="${esc(signal.image)}" alt="${esc(signal.alt ?? "")}" width="28" height="28">`
+      : `<span class="trust-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${TRUST_ICONS[signal.icon ?? "shield"]}</svg></span>`;
+    const inner = `${media}<span>${esc(signal.label)}</span>`;
+    return `<li>${signal.href ? `<a href="${esc(signal.href)}">${inner}</a>` : inner}</li>`;
+  }).join("");
+  return `<ul class="trust-row rise rise-3" data-trust aria-label="Why businesses choose PaycoreOS">${items}</ul>`;
 }
 
 const TOOLS = `<ul class="tool-list">
@@ -141,6 +184,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Card-not-present processing for call centers",
         sub: "For a floor that takes the card over the phone, not at a counter.",
         applyHref: apply("/apply?vertical=call-centers"),
+        faq: true,
         image: "/assets/home/home-call-centers.webp",
         alt: "Call center agents wearing headsets",
         painTitle: "The card is on the phone",
@@ -208,6 +252,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         sub: "For a call center, online store, retailer, or restaurant that already accepts cards.",
         applyHref: apply("/apply?buyer=existing"),
         calculator: true,
+        review: true,
         params: url.searchParams,
         image: "/assets/home/home-take-payment.webp",
         alt: "Hand tapping a card on an unbranded reader",
@@ -225,6 +270,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Declined by a big bank?",
         sub: "PaycoreOS still submits the application. Most underwriting decisions within 24–72 business hours. That is not a promise of approval.",
         applyHref: apply("/apply?declined=1"),
+        faq: true,
         image: "/assets/home/home-declined.webp",
         alt: "Shop owner holding a plain envelope",
         painTitle: "The bank said no",
@@ -266,6 +312,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
         h1: "Dispute defense for businesses that already accept cards",
         sub: "For a business that already accepts cards and wants Visa and Mastercard dispute tools. This does not open a new processing account.",
         applyHref: apply("/apply?category=dispute-defense"),
+        faq: true,
         image: "/assets/home/home-dispute.webp",
         alt: "Business owner reviewing dispute paperwork",
         painTitle: "The chargeback on cards you already take",
@@ -416,6 +463,8 @@ function servicesPage(apply: (href: string) => string, params: URLSearchParams):
     </div>
   </section>
   ${savingsCalculator({ apply, applyHref: apply("/apply"), params })}
+  ${statementReview(apply)}
+  ${highRiskFaq({ bookHref: apply("/book"), alt: true })}
   ${ctaBand(apply, { title: "Start the application", applyHref: apply("/apply"), fee: false })}`;
 }
 
@@ -538,6 +587,7 @@ function homePage(apply: (href: string) => string, params: URLSearchParams): str
         <a class="btn-s btn-lg" href="${esc(apply("/book"))}">Book an appointment</a>
       </div>
       <p class="home-fee rise rise-3">The application fee is $39.</p>
+      ${trustRow()}
       <ul class="hero-chips rise rise-3" aria-label="Service status">
         <li>${lightChip("Underwriting: live", "live")}</li>
         <li>${lightChip("Merchant portal: live", "live")}</li>
@@ -577,6 +627,7 @@ function homePage(apply: (href: string) => string, params: URLSearchParams): str
     </div>
   </section>
   ${savingsCalculator({ apply, applyHref: apply("/apply"), params })}
+  ${statementReview(apply)}
   <section class="section alt">
     <div class="container">
       <div class="section-head reveal"><p class="eyebrow">Process</p><h2>How it works</h2></div>

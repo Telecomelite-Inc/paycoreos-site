@@ -21,6 +21,19 @@ export const POSTAL_CODE = "32803";
 export const LOCALITY = `${CITY}, ${REGION} ${POSTAL_CODE}`;
 export const ADDRESS = `${STREET}, ${LOCALITY}`;
 
+// The statement review is a booked call, not an upload. It uses the same Google
+// Calendar link as /book unless a separate appointment schedule is set here.
+export const STATEMENT_REVIEW_BOOKING_URL = BOOKING_URL;
+
+// Trust row under the homepage hero buttons. Add only signals Ryan has approved.
+// A certification or badge (for example PCI) goes here once it is confirmed: set
+// `image` to a file under /assets/badges and `alt` to the certification's name.
+export type TrustSignal = { label: string; icon?: "clock" | "rep" | "shield"; image?: string; alt?: string; href?: string };
+export const TRUST_SIGNALS: readonly TrustSignal[] = [
+  { label: "Funding in 24–72 hours", icon: "clock" },
+  { label: "Dedicated rep, no call center", icon: "rep" },
+];
+
 // Savings calculator (home, /services, and the processing landing pages except
 // /call-centers). Approved by Ryan as EXAMPLE comparison rates for an estimate
 // only. They are not a quote, not an offer, and not a PaycoreOS rate.

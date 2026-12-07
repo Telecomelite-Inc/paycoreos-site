@@ -4,6 +4,7 @@ import { syncAttrHeader } from "./attr";
 import * as admin from "./admin";
 import { renderApply, renderFee, submitApply } from "./apply";
 import { boot } from "./db";
+import { FAQ_PATHS, faqJsonLd } from "./faq";
 import { layout, simplePage } from "./layout";
 import { privacyHtml, termsHtml } from "./legal";
 import * as portal from "./portal";
@@ -100,7 +101,7 @@ for (const path of MARKETING) {
     const url = new URL(c.req.url);
     const main = marketingMain(path, url, path === "/contact" && url.searchParams.get("received") === "1");
     if (!main) return c.notFound();
-    return c.html(layout({ hostname: url.hostname, seo: seoOrThrow(path), main, jsonLd: path === "/" }));
+    return c.html(layout({ hostname: url.hostname, seo: seoOrThrow(path), main, jsonLd: path === "/", extraLd: FAQ_PATHS.has(path) ? [faqJsonLd()] : undefined }));
   });
 }
 

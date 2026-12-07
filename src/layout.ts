@@ -60,6 +60,7 @@ export function layout(opts: {
   current?: string;
   alsoEvent?: string;
   jsonLd?: boolean;
+  extraLd?: readonly unknown[];
   track?: boolean;
   robots?: string;
 }): string {
@@ -68,9 +69,9 @@ export function layout(opts: {
   const vertical = opts.seo.vertical ? ` data-paycore-vertical="${esc(opts.seo.vertical)}"` : "";
   const also = opts.alsoEvent ? ` data-paycore-also="${esc(opts.alsoEvent)}"` : "";
   const event = opts.track === false ? "" : ` data-paycore-event="page_view"`;
-  const ld = opts.jsonLd
-    ? `<script type="application/ld+json">${JSON.stringify(homeJsonLd()).replace(/</g, "\\u003c")}</script>`
-    : "";
+  const ld = [...(opts.jsonLd ? [homeJsonLd()] : []), ...(opts.extraLd ?? [])]
+    .map((data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`)
+    .join("\n");
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
