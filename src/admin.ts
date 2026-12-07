@@ -6,19 +6,19 @@ import { appShell } from "./layout";
 import { merchantEmailBody, queueEmail } from "./mail";
 import type { Env, SessionUser } from "./types";
 import { upcomingBookingsHtml } from "./booking";
-import { categoryLabel, esc, formatWhen, newId, nowIso } from "./util";
+import { categoryLabel, EMAIL, esc, formatWhen, newId, nowIso } from "./util";
 
 type Ctx = Context<{ Bindings: Env; Variables: { user: SessionUser | null } }>;
 
 const FIELD_TYPES: FieldType[] = ["text", "email", "tel", "textarea", "select", "multiselect", "checkbox", "file", "radio"];
 
 export function loginPage(c: Ctx, error = ""): Response {
-  const body = `<article class="narrow"><h1>Admin sign in</h1>
+  const body = `<article class="auth-card"><p class="eyebrow">PaycoreOS admin</p><h1>Admin sign in</h1>
     ${error ? `<p class="errors" role="alert">${esc(error)}</p>` : ""}
     <form class="stack-form" method="post" action="/admin/login">
       <label>Email<input type="email" name="email" required autocomplete="username"></label>
       <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
-      <button class="btn-p" type="submit">Sign in</button>
+      <button class="btn-p btn-lg" type="submit">Sign in</button>
     </form>
     <p class="help">The admin user is created from the ADMIN_EMAIL and ADMIN_PASSWORD secrets. No password is stored in the repo.</p>
   </article>`;
@@ -183,7 +183,10 @@ export async function recordPush(c: Ctx, ref: string): Promise<Response> {
     .run();
   if (form.get("mark_submitted") === "yes") {
     const status = await c.env.DB.prepare("SELECT id, label FROM statuses WHERE key = 'submitted'").first<{ id: string; label: string }>();
-    if (status) await postMerchantUpdate(c, app, status.label, status.id);
+    if (status) {
+      await c.env.DB.prepare("UPDATE applications SET status_id = ?, updated_at = ? WHERE id = ?").bind(status.id, stamp, app.id).run();
+      await postMerchantUpdate(c, app, status.label, status.id);
+    }
   }
   return c.redirect(`/admin/applications/${ref}`);
 }
@@ -574,7 +577,7 @@ export async function messages(c: Ctx): Promise<Response> {
 export async function outbox(c: Ctx): Promise<Response> {
   const rows = await c.env.DB.prepare("SELECT to_email, from_email, subject, body, status, created_at FROM email_outbox ORDER BY created_at DESC LIMIT 100").all<Record<string, string>>();
   const body = `<h1>Email queue</h1>
-    <p class="help">These messages are stored and marked to send from info@paycoreos.com. Nothing is delivered. Real email stays off until the inbox exists.</p>
+    <p class="help">These messages are stored and marked to send from ${EMAIL}. Nothing is delivered. Real email stays off until the inbox exists.</p>
     ${(rows.results || []).map((r) => `<article class="ticket"><h3>${esc(r.subject)}</h3><p>${esc(r.status)} · ${esc(r.from_email)} → ${esc(r.to_email)} · ${esc(formatWhen(r.created_at))}</p><pre class="json">${esc(r.body)}</pre></article>`).join("") || "<p>Nothing queued.</p>"}`;
   return c.html(shell(c, "Email queue", "/admin/outbox", body));
 }

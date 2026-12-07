@@ -1,15 +1,6 @@
 (function () {
   "use strict";
 
-  var toggle = document.getElementById("ntoggle");
-  var list = document.getElementById("nl");
-  if (toggle && list) {
-    toggle.addEventListener("click", function () {
-      var open = list.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-  }
-
   window.paycore = window.paycore || { events: [] };
 
   function fire(name, detail) {

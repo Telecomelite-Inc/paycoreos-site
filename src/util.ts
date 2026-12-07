@@ -51,19 +51,16 @@ export function paymentsEnabled(env: { FEE_PAYMENTS_ENABLED?: string }): boolean
   return env.FEE_PAYMENTS_ENABLED === "true";
 }
 
+import { ADDRESS, COMPANY, EMAIL } from "./config";
+
+export { ADDRESS, BOOKING_URL, CITY, COMPANY, EMAIL, LOCALITY, PHONE_DISPLAY, PHONE_TEL, POSTAL_CODE, REGION, STREET } from "./config";
+
 export const FEE_CENTS = 3900;
-export const COMPANY = "PaycoreOS, a DBA of Telecom Elite, Inc.";
-export const STREET = "1809 E Broadway St";
-export const LOCALITY = "Oviedo, FL 32765";
-export const ADDRESS = `${STREET}, ${LOCALITY}`;
-export const PHONE_DISPLAY = "(407) 270-2502";
-export const PHONE_TEL = "+14072702502";
-export const EMAIL = "info@paycoreos.com";
 export const SITE_ORIGIN = "https://paycoreos.com";
-export const FOOTER_LINE = `${COMPANY}, ${ADDRESS}, ${PHONE_DISPLAY}, ${EMAIL}.`;
+export const FOOTER_LINE = `${COMPANY}, ${ADDRESS}, ${EMAIL}.`;
 
 export const FEE_DISCLOSURE =
-  "PaycoreOS, a DBA of Telecom Elite, Inc., 1809 E Broadway St, Oviedo, FL 32765, (407) 270-2502, charges a $39 application fee to review this application and submit it. The fee is not a processing rate, not a hardware deposit, and not your merchant account. We do not tell you which company receives the file. The fee is not refunded if you are declined, if you cancel after we can submit it, or if you stop responding. If we ask for a document or an answer we need in order to review or submit, and you do not provide it, the fee is not refunded. No response for 10 business days counts as stopping. The fee is refunded only when we cannot submit for a reason on our side, within 10 business days. A decline is not a refund. Customer payments for your business are not taken through this fee.";
+  `${COMPANY}, ${ADDRESS}, ${EMAIL}, charges a $39 application fee to review this application and submit it. The fee is not a processing rate, not a hardware deposit, and not your merchant account. We do not tell you which company receives the file. The fee is not refunded if you are declined, if you cancel after we can submit it, or if you stop responding. If we ask for a document or an answer we need in order to review or submit, and you do not provide it, the fee is not refunded. No response for 10 business days counts as stopping. The fee is refunded only when we cannot submit for a reason on our side, within 10 business days. A decline is not a refund. Customer payments for your business are not taken through this fee.`;
 
 export function feeBox(): string {
   return `<aside class="fee-box">

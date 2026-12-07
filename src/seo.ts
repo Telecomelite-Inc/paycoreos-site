@@ -1,4 +1,4 @@
-import { ADDRESS, COMPANY, EMAIL, FEE_DISCLOSURE, PHONE_DISPLAY, SITE_ORIGIN, STREET, LOCALITY } from "./util";
+import { ADDRESS, CITY, COMPANY, EMAIL, FEE_DISCLOSURE, LOCALITY, PHONE_DISPLAY, POSTAL_CODE, REGION, SITE_ORIGIN, STREET } from "./util";
 
 export type PageSeo = {
   path: string;
@@ -11,10 +11,10 @@ export type PageSeo = {
 export const PAGES: PageSeo[] = [
   {
     path: "/",
-    title: "PaycoreOS | Processing, point of sale, and dispute defense",
+    title: "PaycoreOS | Payments infrastructure that accepts, settles and defends",
     description:
       "Processing, point of sale, and dispute defense for call centers, online stores, retailers, and restaurants. Already processing, a new business, or declined by a big bank. The application fee is $39.",
-    h1: "Processing, point of sale, and dispute defense.",
+    h1: "Payments infrastructure that accepts, settles and defends.",
   },
   {
     path: "/call-centers",
@@ -93,29 +93,29 @@ export const PAGES: PageSeo[] = [
   },
   {
     path: "/about",
-    title: "About PaycoreOS | Telecom Elite, Inc. since 2013",
+    title: "About PaycoreOS | PaycoreOS LLC, a team at this since 2013",
     description:
-      "PaycoreOS is a DBA of Telecom Elite, Inc. Since 2013, 98% boarding success across hundreds of applications.",
+      "PaycoreOS LLC is run by a team at this since 2013. 98% boarding success across hundreds of applications since 2013.",
     h1: "About PaycoreOS",
   },
   {
     path: "/contact",
     title: "Contact PaycoreOS",
-    description: `Call PaycoreOS at ${PHONE_DISPLAY}, email ${EMAIL}, or write to ${ADDRESS}.`,
+    description: `Book an appointment with PaycoreOS, send a message, email ${EMAIL}, call ${PHONE_DISPLAY}, or write to ${ADDRESS}.`,
     h1: "Contact PaycoreOS",
   },
   {
     path: "/book",
-    title: "Book a time | PaycoreOS",
+    title: "Book an appointment | PaycoreOS",
     description:
-      "Book a time for a PaycoreOS call. Pick an open slot. The call is about 20 minutes. The $39 application fee is not charged on this page.",
-    h1: "Book a time with PaycoreOS",
+      "Book an appointment with PaycoreOS. Pick an open time on the Google Calendar booking page. The $39 application fee is not charged on this page.",
+    h1: "Book an appointment with PaycoreOS",
   },
   {
     path: "/privacy",
     title: "Privacy policy | PaycoreOS",
     description:
-      "Privacy policy for PaycoreOS, a DBA of Telecom Elite, Inc. What an application collects, what is not uploaded to ad networks, and how to reach us.",
+      "Privacy policy for PaycoreOS LLC. What an application collects, what is not uploaded to ad networks, and how to reach us.",
     h1: "Privacy policy",
   },
   {
@@ -181,7 +181,7 @@ export function llmsTxt(): string {
 
 > ${COMPANY}. PaycoreOS places call centers, online stores, retailers, and restaurants into merchant processing, point of sale, and Visa and Mastercard dispute defense. One application. The form matches the business. A real person submits it.
 
-PaycoreOS has done this work since 2013. The application fee is $39. It is charged only after the form, and it is not collected until the fee account is ready. PaycoreOS does not publish a processing rate.
+PaycoreOS has done this work since 2013. The application fee is $39. It is charged only after the form, and it is not collected until the fee account is ready. PaycoreOS does not publish fixed rates. A rate depends on underwriting. The savings calculator uses an example rate to show potential savings; it is not a quote.
 
 ## Who it is for
 
@@ -208,12 +208,13 @@ The fee is not collected until the fee account is ready.
 ${COMPANY}
 ${STREET}
 ${LOCALITY}
-${PHONE_DISPLAY}
 ${EMAIL}
+Phone: ${SITE_ORIGIN}/contact
+Book an appointment: ${SITE_ORIGIN}/book
 
 ## Pages
 
-- [Home](${SITE_ORIGIN}/): Processing, point of sale, and dispute defense
+- [Home](${SITE_ORIGIN}/): Payments infrastructure that accepts, settles and defends. Processing, point of sale, and dispute defense.
 - [Call centers](${SITE_ORIGIN}/call-centers): Card-not-present processing for call centers
 - [eCommerce](${SITE_ORIGIN}/ecommerce): Gateway, checkout, and chargeback defense for online stores
 - [Retail](${SITE_ORIGIN}/retail): In-person processing and POS for retail
@@ -224,8 +225,8 @@ ${EMAIL}
 - [Dispute defense](${SITE_ORIGIN}/dispute-defense): Dispute defense for businesses that already accept cards
 - [Services](${SITE_ORIGIN}/services): Capabilities, gateways, and dispute defense
 - [Apply](${SITE_ORIGIN}/apply): The application
-- [About](${SITE_ORIGIN}/about): Telecom Elite, Inc., since 2013
-- [Book a time](${SITE_ORIGIN}/book): Pick an open time for a call
+- [About](${SITE_ORIGIN}/about): ${COMPANY}, a team at this since 2013
+- [Book an appointment](${SITE_ORIGIN}/book): Pick an open time for a call
 - [Contact](${SITE_ORIGIN}/contact): One contact form, plus phone, email, and address
 - [Application fee](${SITE_ORIGIN}/application-fee): The $39 fee and the refund rule
 - [Privacy](${SITE_ORIGIN}/privacy): Privacy policy
@@ -262,24 +263,19 @@ export function homeJsonLd(): unknown {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
     name: "PaycoreOS",
-    legalName: "Telecom Elite, Inc.",
+    legalName: COMPANY,
     url: `${SITE_ORIGIN}/`,
-    telephone: "+1-407-270-2502",
     email: EMAIL,
     image: `${SITE_ORIGIN}/assets/logo.png`,
     description:
-      "PaycoreOS, a DBA of Telecom Elite, Inc., places call centers, online stores, retailers, and restaurants into merchant processing, point of sale, and Visa and Mastercard dispute defense.",
+      `${COMPANY} places call centers, online stores, retailers, and restaurants into merchant processing, point of sale, and Visa and Mastercard dispute defense.`,
     address: {
       "@type": "PostalAddress",
       streetAddress: STREET,
-      addressLocality: "Oviedo",
-      addressRegion: "FL",
-      postalCode: "32765",
+      addressLocality: CITY,
+      addressRegion: REGION,
+      postalCode: POSTAL_CODE,
       addressCountry: "US",
-    },
-    parentOrganization: {
-      "@type": "Organization",
-      name: "Telecom Elite, Inc.",
     },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
