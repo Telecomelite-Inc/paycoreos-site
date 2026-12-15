@@ -36,7 +36,7 @@ function legalPage(opts: { title: string; effective: string; intro: string; body
 export function privacyHtml(): string {
   return legalPage({
     title: "Privacy policy",
-    effective: "Effective October 23, 2026. Last updated December 15, 2026: appointments are booked on Google Calendar, and the contact and recording language changed to match.",
+    effective: "Effective October 23, 2026. Last updated December 14, 2026: appointments are booked on Google Calendar, and the contact and recording language changed to match.",
     intro: "This page says what we collect when you use paycoreos.com, what we do with it, and what we do not do with it. The application fee is covered in the terms, not here.",
     body: `  <h2>Who we are</h2>
   <p>PaycoreOS is operated by ${COMPANY}. When this policy says "we," it means that company. The address and email above, and the phone on the contact page, are the ones to use. The address is a public business address.</p>
@@ -92,7 +92,7 @@ export function privacyHtml(): string {
 export function termsHtml(): string {
   return legalPage({
     title: "Terms of use",
-    effective: "Effective October 23, 2026. Last updated December 15, 2026: the rate language under No guaranteed result.",
+    effective: "Effective October 23, 2026. Last updated December 14, 2026: the rate language under No guaranteed result.",
     intro: "These terms cover the website, the application, the $39 fee, and the merchant portal. The privacy policy says what we do with your information. If you apply, you agree to both.",
     body: `  <h2>The service</h2>
   <p>PaycoreOS reviews a merchant application and submits it. We place processing, a gateway or virtual terminal, point of sale, invoicing, and Visa and Mastercard dispute tools when they fit the way you take payments. The Authorize.Net gateway and the NMI gateway are gateways PaycoreOS resells. They are not the company that underwrites the account.</p>
