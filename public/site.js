@@ -199,6 +199,80 @@
     else window.addEventListener("load", idle, { once: true });
   }
 
+  // Business switcher: links to each page without JS, upgraded here to tabs.
+  document.querySelectorAll("[data-biz]").forEach(function (root) {
+    var list = root.querySelector("[data-biz-tabs]");
+    var tabs = Array.prototype.slice.call(root.querySelectorAll("[data-biz-tab]"));
+    var panels = {};
+    root.querySelectorAll("[data-biz-panel]").forEach(function (p) { panels[p.getAttribute("data-biz-panel")] = p; });
+    if (!list || !tabs.length) return;
+    var stacked = window.matchMedia("(max-width: 960px)");
+    var hoverable = window.matchMedia("(hover: hover) and (pointer: fine)");
+    var hoverTimer = 0;
+
+    list.setAttribute("role", "tablist");
+    var orient = function () { list.setAttribute("aria-orientation", stacked.matches ? "horizontal" : "vertical"); };
+    orient();
+    if (stacked.addEventListener) stacked.addEventListener("change", orient);
+    tabs.forEach(function (tab) {
+      var panel = panels[tab.getAttribute("data-biz-tab")];
+      tab.parentNode.setAttribute("role", "presentation");
+      tab.setAttribute("role", "tab");
+      if (panel) {
+        tab.setAttribute("aria-controls", panel.id);
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", tab.id);
+      }
+    });
+
+    var select = function (tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        var panel = panels[t.getAttribute("data-biz-tab")];
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.setAttribute("tabindex", on ? "0" : "-1");
+        if (panel) {
+          panel.classList.toggle("is-active", on);
+          if (on) panel.removeAttribute("aria-hidden");
+          else panel.setAttribute("aria-hidden", "true");
+        }
+      });
+      if (focus) tab.focus();
+    };
+    var current = tabs.filter(function (t) { return t.classList.contains("is-active"); })[0] || tabs[0];
+    select(current, false);
+    root.classList.add("is-live");
+
+    list.addEventListener("click", function (event) {
+      var tab = event.target.closest("[data-biz-tab]");
+      if (!tab || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      select(tab, true);
+    });
+    list.addEventListener("keydown", function (event) {
+      var i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      var next = -1;
+      if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (i + 1) % tabs.length;
+      else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      else if (event.key === " ") next = i;
+      if (next < 0) return;
+      event.preventDefault();
+      select(tabs[next], true);
+    });
+    tabs.forEach(function (tab) {
+      tab.addEventListener("pointerenter", function (event) {
+        if (event.pointerType !== "mouse" || !hoverable.matches) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(function () { select(tab, false); }, 120);
+      });
+      tab.addEventListener("pointerleave", function () { clearTimeout(hoverTimer); });
+    });
+  });
+
   if (reduce || !canObserve) {
     document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
     return;
