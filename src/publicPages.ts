@@ -44,18 +44,18 @@ function storyRows(html: string): string {
 
 function offerPage(
   apply: (href: string) => string,
-  opts: { h1: string; sub: string; applyHref: string; image: string; alt: string; painTitle: string; pain: string; story: string; boarding?: boolean; calculator?: boolean; review?: boolean; faq?: boolean; params?: URLSearchParams },
+  opts: { eyebrow: string; h1: string; sub: string; applyHref: string; image: string; alt: string; painTitle: string; pain: string; story: string; boarding?: boolean; calculator?: boolean; review?: boolean; faq?: boolean; params?: URLSearchParams },
 ): string {
   const href = esc(opts.applyHref);
   const proof =
     opts.boarding === false
       ? `<p class="proof-lead">${COMPANY} is run by a team that has done this work since 2013.</p>`
       : `<p class="proof-lead">${COMPANY} is run by a team that has done this work since 2013.</p>
-    <div><p><strong>${count(98, { suffix: "%" })} boarding success across hundreds of applications since 2013.</strong> That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p></div>`;
+    <div><p><strong>${count(98, { suffix: "%" })} boarding success across hundreds of applications since 2013.</strong> That figure counts boarding outcomes on applications the team handled in that period. It is not a promise that the next application is approved.</p></div>`;
   return `<header class="land-hero">
     <div class="land-hero-inner">
       <div class="land-copy">
-        <p class="eyebrow rise">PaycoreOS · since 2013</p>
+        <p class="eyebrow rise">${esc(opts.eyebrow)}</p>
         <h1 class="rise rise-1">${opts.h1}</h1>
         <p class="land-sub rise rise-2">${opts.sub}</p>
         <div class="hero-actions rise rise-3">
@@ -181,6 +181,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
       return homePage(apply, url.searchParams);
     case "/call-centers":
       return offerPage(apply, {
+        eyebrow: "Call centers",
         h1: "Card-not-present processing for call centers",
         sub: "For a floor that takes the card over the phone, not at a counter.",
         applyHref: apply("/apply?vertical=call-centers"),
@@ -202,6 +203,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
       });
     case "/ecommerce":
       return offerPage(apply, {
+        eyebrow: "Online stores",
         h1: "Gateway, checkout, and chargeback defense for online stores",
         sub: "For a store that takes the card on the website, and wants a dispute tool before the chargeback.",
         applyHref: apply("/apply?vertical=ecommerce"),
@@ -219,6 +221,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
       });
     case "/retail":
       return offerPage(apply, {
+        eyebrow: "Retail",
         h1: "In-person processing and POS for retail",
         sub: "For a counter, a handheld, or tap to pay on the floor.",
         applyHref: apply("/apply?vertical=retail"),
@@ -234,6 +237,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
       });
     case "/restaurants":
       return offerPage(apply, {
+        eyebrow: "Restaurants",
         h1: "Restaurant processing and handheld checkout",
         sub: "For a table or a counter, where the card is taken next to the guest.",
         applyHref: apply("/apply?vertical=restaurants"),
@@ -248,6 +252,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
       });
     case "/switching":
       return offerPage(apply, {
+        eyebrow: "Already processing",
         h1: "Already processing? Bring your statement.",
         sub: "For a call center, online store, retailer, or restaurant that already accepts cards.",
         applyHref: apply("/apply?buyer=existing"),
@@ -267,6 +272,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
       });
     case "/declined":
       return offerPage(apply, {
+        eyebrow: "Declined by a bank",
         h1: "Declined by a big bank?",
         sub: "PaycoreOS still submits the application. Most underwriting decisions within 24–72 business hours. That is not a promise of approval.",
         applyHref: apply("/apply?declined=1"),
@@ -287,6 +293,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
       });
     case "/startups":
       return offerPage(apply, {
+        eyebrow: "New businesses",
         h1: "First merchant account for a new business",
         sub: "For a call center, online store, retailer, or restaurant that has not taken cards yet.",
         applyHref: apply("/apply?buyer=first"),
@@ -309,6 +316,7 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
       });
     case "/dispute-defense":
       return offerPage(apply, {
+        eyebrow: "Dispute defense",
         h1: "Dispute defense for businesses that already accept cards",
         sub: "For a business that already accepts cards and wants Visa and Mastercard dispute tools. This does not open a new processing account.",
         applyHref: apply("/apply?category=dispute-defense"),
@@ -484,7 +492,7 @@ function aboutPage(apply: (href: string) => string): string {
   <section class="proof-band section tight">
     <div class="container proof-inner reveal">
       <p class="proof-lead"><span class="mono">${count(98, { suffix: "%" })}</span> boarding success across hundreds of applications since 2013.</p>
-      <div><p>That figure counts boarding outcomes on applications PaycoreOS handled in that period. It is not a promise that the next application is approved.</p></div>
+      <div><p>That figure counts boarding outcomes on applications the team handled in that period. It is not a promise that the next application is approved.</p></div>
     </div>
   </section>
   <section class="section">
@@ -579,7 +587,7 @@ const VISUAL_GATEWAY = `<div class="ui">
 function homePage(apply: (href: string) => string, params: URLSearchParams): string {
   return `<header class="hero-home">
     <div class="hero-home-copy">
-      <p class="hero-pill rise"><b>Since 2013</b><span>Merchant processing</span></p>
+      <p class="hero-pill rise"><b>Team experience since 2013</b><span>Merchant processing</span></p>
       <h1 class="rise rise-1">Payments infrastructure that accepts, settles and defends.</h1>
       <p class="home-sub rise rise-2">Processing, point of sale, and dispute defense for call centers, online stores, retailers, and restaurants. Already processing, just starting, or declined by a big bank.</p>
       <div class="home-cta rise rise-3">
@@ -633,10 +641,9 @@ function homePage(apply: (href: string) => string, params: URLSearchParams): str
       <div class="section-head reveal"><p class="eyebrow">Process</p><h2>How it works</h2></div>
       ${STEPS(apply)}
       <dl class="fact-row reveal">
-        <div><dt>Doing this work since</dt><dd class="mono">${count(2013, { from: 2000 })}</dd></div>
+        <div><dt>Team experience since</dt><dd class="mono">${count(2013, { from: 2000 })}</dd></div>
         <div><dt>Business hours for most underwriting decisions. Not a promise of approval.</dt><dd class="mono">${count(24)}–${count(72)}</dd></div>
         <div><dt>Application fee</dt><dd class="mono">${count(39, { prefix: "$" })}</dd></div>
-        <div><dt>Minutes for the call that goes over the file</dt><dd class="mono">${count(20)}</dd></div>
       </dl>
     </div>
   </section>
@@ -647,7 +654,7 @@ function STEPS(apply: (href: string) => string): string {
   return `<ol class="step-list" data-steps>
         <li><h3>Tell us how you take payments</h3><p>The form matches the business. You say what you sell and how the card is taken.</p></li>
         <li><h3>We review the file</h3><p>Most underwriting decisions within 24–72 business hours. That is the usual pace. It is not a promise of approval.</p></li>
-        <li><h3>We call you</h3><p>PaycoreOS calls to go over the file. The call is about 20 minutes. <a href="${esc(apply("/book"))}">Book an appointment</a>.</p></li>
+        <li><h3>We call you</h3><p>PaycoreOS makes a short call to go over the file. <a href="${esc(apply("/book"))}">Book an appointment</a>.</p></li>
       </ol>`;
 }
 
@@ -679,7 +686,7 @@ export function contactMain(
   const received = state.received
     ? '<p class="ok" role="status">We saved your message. Email from this site is not being sent yet. If you need an answer sooner, <a href="/book">book an appointment</a>.</p>'
     : "";
-  const bookedNote = booked ? '<p class="ok" role="status">PaycoreOS will call. The call is about 20 minutes.</p>' : "";
+  const bookedNote = booked ? '<p class="ok" role="status">PaycoreOS will give you a short call to go over your file.</p>' : "";
   return `${pageHero({
     eyebrow: "Contact",
     h1: "Contact PaycoreOS",

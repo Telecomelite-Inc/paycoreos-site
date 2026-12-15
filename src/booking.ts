@@ -532,7 +532,7 @@ export async function bookingThanks(db: D1Database, id: string): Promise<string>
     row.recording_consent === 1
       ? "You agreed this call may be recorded."
       : "You did not agree to a recording. Florida law requires all parties to consent before a call is recorded.";
-  return `<p class="ok" role="status">Your time is saved. PaycoreOS will call at ${esc(formatWhen(row.starts_at))} Eastern. The call is about 20 minutes.</p>
+  return `<p class="ok" role="status">Your time is saved. PaycoreOS will call at ${esc(formatWhen(row.starts_at))} Eastern.</p>
     <p><strong>${esc(row.name)}</strong>${row.business_name ? ` · ${esc(row.business_name)}` : ""}<br>${esc(row.phone)} · ${esc(row.email)}<br>${esc(row.topic)}</p>
     <p>${esc(tcpa)}</p>
     <p>${esc(recording)}</p>

@@ -220,7 +220,7 @@ app.get("/thank-you", async (c) => {
       <p><a class="btn-s" href="/book">Book an appointment</a></p>`;
   } else if (kind === "call") {
     h1 = "Call requested";
-    body = `<p class="ok" role="status">PaycoreOS will call. The call is about 20 minutes.</p>
+    body = `<p class="ok" role="status">PaycoreOS will give you a short call to go over your file.</p>
       <p>This page is not a payment receipt. The $39 application fee is not collected here.</p>
       <p><a class="btn-s" href="/book">Book an appointment</a></p>`;
   } else if (kind === "booking") {

@@ -93,7 +93,7 @@ export const PAGES: PageSeo[] = [
   },
   {
     path: "/about",
-    title: "About PaycoreOS | PaycoreOS LLC, a team at this since 2013",
+    title: "About PaycoreOS | Team experience since 2013",
     description:
       "PaycoreOS LLC is run by a team at this since 2013. 98% boarding success across hundreds of applications since 2013.",
     h1: "About PaycoreOS",
@@ -181,7 +181,7 @@ export function llmsTxt(): string {
 
 > ${COMPANY}. PaycoreOS places call centers, online stores, retailers, and restaurants into merchant processing, point of sale, and Visa and Mastercard dispute defense. One application. The form matches the business. A real person submits it.
 
-PaycoreOS has done this work since 2013. The application fee is $39. It is charged only after the form, and it is not collected until the fee account is ready. PaycoreOS does not publish fixed rates. A rate depends on underwriting. The savings calculator uses an example rate to show potential savings; it is not a quote.
+The PaycoreOS team has done this work since 2013. The application fee is $39. It is charged only after the form, and it is not collected until the fee account is ready. PaycoreOS does not publish fixed rates. A rate depends on underwriting. The savings calculator uses an example rate to show potential savings; it is not a quote.
 
 ## Who it is for
 
@@ -225,7 +225,7 @@ Book an appointment: ${SITE_ORIGIN}/book
 - [Dispute defense](${SITE_ORIGIN}/dispute-defense): Dispute defense for businesses that already accept cards
 - [Services](${SITE_ORIGIN}/services): Capabilities, gateways, and dispute defense
 - [Apply](${SITE_ORIGIN}/apply): The application
-- [About](${SITE_ORIGIN}/about): ${COMPANY}, a team at this since 2013
+- [About](${SITE_ORIGIN}/about): ${COMPANY}, run by a team at this since 2013
 - [Book an appointment](${SITE_ORIGIN}/book): Pick an open time for a call
 - [Contact](${SITE_ORIGIN}/contact): One contact form, plus phone, email, and address
 - [Application fee](${SITE_ORIGIN}/application-fee): The $39 fee and the refund rule
