@@ -4,6 +4,7 @@ import { syncAttrHeader } from "./attr";
 import * as admin from "./admin";
 import { renderApply, renderFee, submitApply } from "./apply";
 import { boot } from "./db";
+import { FAQ_PATHS, faqJsonLd } from "./faq";
 import { layout, simplePage } from "./layout";
 import { privacyHtml, termsHtml } from "./legal";
 import * as portal from "./portal";
@@ -55,7 +56,7 @@ app.use("*", async (c, next) => {
   c.header("X-Frame-Options", "DENY");
   c.header(
     "Content-Security-Policy",
-    "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; script-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'",
+    "default-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'",
   );
 });
 
@@ -68,7 +69,10 @@ app.onError((err, c) => {
       path: url.pathname,
       title: "Something went wrong | PaycoreOS",
       h1: "Something went wrong",
-      body: "<p>The page did not finish. Call (407) 270-2502 if you were in the middle of an application.</p>",
+      eyebrow: "Error",
+      icon: "alert",
+      tone: "error",
+      body: `<p>The page did not finish. If you were in the middle of an application, email <a href="mailto:${EMAIL}">${EMAIL}</a> or <a href="/book">book an appointment</a>.</p>`,
     }),
     500,
   );
@@ -80,8 +84,10 @@ function asset(c: { env: Env; req: { raw: Request } }): Promise<Response> {
 
 app.get("/styles.css", (c) => asset(c));
 app.get("/track.js", (c) => asset(c));
+app.get("/site.js", (c) => asset(c));
 app.get("/apply.js", (c) => asset(c));
 app.get("/contact.js", (c) => asset(c));
+app.get("/dashboard.js", (c) => asset(c));
 app.get("/assets/*", (c) => asset(c));
 
 app.get("/robots.txt", (c) => c.text(robotsTxt()));
@@ -95,7 +101,7 @@ for (const path of MARKETING) {
     const url = new URL(c.req.url);
     const main = marketingMain(path, url, path === "/contact" && url.searchParams.get("received") === "1");
     if (!main) return c.notFound();
-    return c.html(layout({ hostname: url.hostname, seo: seoOrThrow(path), main, jsonLd: path === "/" }));
+    return c.html(layout({ hostname: url.hostname, seo: seoOrThrow(path), main, jsonLd: path === "/", extraLd: FAQ_PATHS.has(path) ? [faqJsonLd()] : undefined }));
   });
 }
 
@@ -206,22 +212,22 @@ app.get("/thank-you", async (c) => {
   const url = new URL(c.req.url);
   const kind = url.searchParams.get("for") || "";
   let h1 = "Thank you";
-  let body = `<p>This page confirms a message or an appointment. It is not a payment receipt. The $39 application fee is not collected here.</p>
-    <p><a href="/contact">Send a message</a> · <a href="/book">Book a time</a> · <a href="/apply">Apply</a></p>`;
+  let body = `<p>This page confirms a message or an appointment. It is not a payment receipt. The $39 application fee is not collected here.</p>`;
   if (kind === "message") {
     h1 = "Message saved";
-    body = `<p class="ok" role="status">We saved your message. Email from this site is not being sent yet. If you need an answer now, call (407) 270-2502.</p>
+    body = `<p class="ok" role="status">We saved your message. Email from this site is not being sent yet. If you need an answer sooner, <a href="/book">book an appointment</a>.</p>
       <p>This page is not a payment receipt. The $39 application fee is not collected here.</p>
-      <p><a href="/book">Prefer to pick a time?</a></p>`;
+      <p><a class="btn-s" href="/book">Book an appointment</a></p>`;
   } else if (kind === "call") {
     h1 = "Call requested";
     body = `<p class="ok" role="status">PaycoreOS will call. The call is about 20 minutes.</p>
       <p>This page is not a payment receipt. The $39 application fee is not collected here.</p>
-      <p><a href="/book">Prefer to pick a time?</a></p>`;
+      <p><a class="btn-s" href="/book">Book an appointment</a></p>`;
   } else if (kind === "booking") {
-    h1 = "Appointment saved";
     body = await bookingThanks(c.env.DB, url.searchParams.get("ref") || "");
+    h1 = body.includes("We could not find that appointment") ? "Appointment not found" : "Appointment saved";
   }
+  const missing = h1 === "Appointment not found";
   return c.html(
     simplePage({
       hostname: url.hostname,
@@ -229,6 +235,9 @@ app.get("/thank-you", async (c) => {
       title: `${h1} | PaycoreOS`,
       h1,
       body,
+      eyebrow: "Confirmation",
+      icon: missing ? "search" : "check",
+      tone: missing ? undefined : "ok",
     }),
   );
 });
@@ -312,6 +321,8 @@ app.notFound((c) => {
       path: url.pathname,
       title: "Page not found | PaycoreOS",
       h1: "Page not found",
+      eyebrow: "Error 404",
+      icon: "search",
       body: `<p>That page is not on PaycoreOS. <a href="/">Go to the home page</a>.</p>`,
     }),
     404,

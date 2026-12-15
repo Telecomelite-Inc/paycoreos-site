@@ -2,9 +2,11 @@ import type { Context } from "hono";
 import { createSession, sessionCookie, verifyPassword } from "./auth";
 import { answerString, fieldVisible, type FieldDef } from "./fields";
 import { loadFields as loadFieldsFromApply, parseAnswers as parseAnswersFromApply } from "./apply";
+import { portalDashboard, stagesFor, statusTone, type AccountFact, type DashboardModel } from "./dashboard";
 import { appShell } from "./layout";
+import { processorAdapterFor } from "./processorData";
 import type { Env, SessionUser } from "./types";
-import { categoryLabel, esc, feeBox, formatWhen, newId, nowIso, safeFilename } from "./util";
+import { buyerLabel, categoryLabel, esc, feeBox, formatWhen, newId, nowIso, safeFilename } from "./util";
 
 type Ctx = Context<{ Bindings: Env; Variables: { user: SessionUser | null } }>;
 
@@ -18,15 +20,17 @@ type MerchantApp = {
   created_at: string;
   parent_application_id: string | null;
   status_label: string | null;
+  status_key: string | null;
   email: string;
   legal_business_name: string;
 };
 
-const APP_COLUMNS = `a.id, a.public_ref, a.category, a.buyer_type, a.answers_json, a.fee_status, a.created_at, a.parent_application_id, a.email, a.legal_business_name, s.label AS status_label`;
+const APP_COLUMNS = `a.id, a.public_ref, a.category, a.buyer_type, a.answers_json, a.fee_status, a.created_at, a.parent_application_id, a.email, a.legal_business_name, s.label AS status_label, s.key AS status_key`;
 
 export function loginPage(c: Ctx, error = ""): Response {
   const next = safeNext(new URL(c.req.url).searchParams.get("next"));
-  const body = `<article class="narrow">
+  const body = `<article class="auth-card">
+    <p class="eyebrow">Merchant portal</p>
     <h1>Merchant sign in</h1>
     <p>Use the email and password from your application.</p>
     ${error ? `<p class="errors" role="alert">${esc(error)}</p>` : ""}
@@ -34,8 +38,9 @@ export function loginPage(c: Ctx, error = ""): Response {
       <input type="hidden" name="next" value="${esc(next)}">
       <label>Email<input type="email" name="email" required autocomplete="username"></label>
       <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
-      <button class="btn-p" type="submit">Sign in</button>
+      <button class="btn-p btn-lg" type="submit">Sign in</button>
     </form>
+    <p class="auth-foot"><a href="/apply">Apply</a><a href="/book">Book an appointment</a><a href="/contact">Contact</a></p>
   </article>`;
   return c.html(shell(c, "Merchant sign in", "/portal/login", body), error ? 401 : 200);
 }
@@ -64,13 +69,97 @@ export async function home(c: Ctx): Promise<Response> {
   )
     .bind(user.id)
     .all<MerchantApp>();
-  const list = (rows.results || [])
+  const apps = rows.results || [];
+  if (!apps.length) {
+    const body = `<div class="app-head"><h1>Dashboard</h1><a class="btn-p" href="/apply">Start an application</a></div><p class="app-empty">No application is on this login yet.</p>`;
+    return c.html(shell(c, "Merchant dashboard", "/portal", body));
+  }
+  const wanted = new URL(c.req.url).searchParams.get("app");
+  const app = apps.find((a) => a.public_ref === wanted) || apps[0];
+  const now = new Date();
+  const model = await dashboardModel(c, app, now);
+  const list = apps
     .map(
-      (app) => `<li><a href="/portal/app/${esc(app.public_ref)}"><strong>${esc(app.public_ref)}</strong> ${esc(categoryLabel(app.category))}</a><span>${esc(app.status_label || "Application received")} · ${esc(formatWhen(app.created_at))}</span></li>`,
+      (row) => `<li><a class="app-row${row.id === app.id ? " is-selected" : ""}" href="/portal?app=${esc(row.public_ref)}"${row.id === app.id ? ' aria-current="page"' : ""}>
+        <span class="app-row-main"><strong class="mono">${esc(row.public_ref)}</strong><span>${esc(categoryLabel(row.category))} · ${esc(formatWhen(row.created_at))}</span></span>
+        ${lightChip(row.status_label || "Application received", statusTone(row.status_key || "received"))}
+      </a></li>`,
     )
     .join("");
-  const body = `<h1>Your applications</h1>${list ? `<ul class="plain-list">${list}</ul>` : "<p>No application is on this login yet.</p>"}<p><a href="/apply">Start another application</a></p>`;
-  return c.html(shell(c, "Merchant portal", "/portal", body));
+  const body = `<div class="app-head dash-page-head">
+      <div><p class="eyebrow">Dashboard</p><h1>${esc(model.business)}</h1><p class="dash-page-sub"><span class="mono">${esc(app.public_ref)}</span> · ${esc(model.subtitle)}</p></div>
+      <div class="dash-page-actions"><a class="btn-s" href="/portal/app/${esc(app.public_ref)}">Application details</a><a class="btn-p" href="/portal/app/${esc(app.public_ref)}#tickets">Open a ticket</a></div>
+    </div>
+    ${portalDashboard(model, now)}
+    <section class="dash-apps" aria-labelledby="apps-h">
+      <div class="app-head"><h2 id="apps-h">Your applications</h2><a class="btn-s" href="/apply">Start another application</a></div>
+      <ul class="app-list">${list}</ul>
+    </section>
+    <script src="/dashboard.js" defer></script>`;
+  return c.html(shell(c, "Merchant dashboard", "/portal", body, true));
+}
+
+async function dashboardModel(c: Ctx, app: MerchantApp, now: Date): Promise<DashboardModel> {
+  const key = app.status_key || "received";
+  const events = await c.env.DB.prepare(
+    `SELECT e.body, e.created_at, e.merchant_visible, s.key AS status_key FROM timeline_events e LEFT JOIN statuses s ON s.id = e.status_id
+     WHERE e.application_id = ? ORDER BY e.created_at`,
+  )
+    .bind(app.id)
+    .all<{ body: string; created_at: string; merchant_visible: number; status_key: string | null }>();
+  const all = events.results || [];
+  const reached = (keys: string[]) => all.find((e) => e.status_key && keys.includes(e.status_key))?.created_at ?? null;
+  const dates = [
+    app.created_at,
+    reached(["in_review", "waiting_on_document", "submitted", "approved", "declined"]),
+    reached(["submitted", "approved", "declined"]),
+    reached(["approved", "declined"]),
+  ];
+  const stages = stagesFor(key, dates).map((s) => (s.state === "todo" ? { ...s, when: null } : s));
+  const answers = parseAnswersFromApply(app.answers_json);
+  const fields = await loadFieldsFromApply(c.env.DB);
+  const label = (fieldKey: string) => {
+    const field = fields.find((f) => f.key === fieldKey);
+    const value = answers[fieldKey];
+    if (!answerString(value)) return "";
+    return field ? displayValue(field, value) : answerString(value);
+  };
+  const approved = key === "approved";
+  const mid = answerString(answers.mid);
+  const account: AccountFact[] = [
+    { label: "Legal name", value: app.legal_business_name || "Not given" },
+    { label: "Application", value: app.public_ref, mono: true },
+    { label: "Business type", value: [categoryLabel(app.category), buyerLabel(app.buyer_type)].filter(Boolean).join(" · ") },
+    mid
+      ? { label: "Merchant ID (MID)", value: mid, mono: true }
+      : { label: "Merchant ID (MID)", value: approved ? "Not connected to the portal yet" : "Assigned after approval", muted: true },
+  ];
+  const caid = answerString(answers.caid);
+  if (caid) account.push({ label: "Card acceptor ID (CAID)", value: caid, mono: true });
+  const descriptor = label("descriptor");
+  if (descriptor) account.push({ label: "Descriptor", value: descriptor, mono: true });
+  const accepted = label("how_accepted");
+  if (accepted) account.push({ label: "How you take payments", value: accepted });
+  account.push({ label: "Application fee", value: app.fee_status === "paid" ? "Paid" : "Not collected yet" });
+  const processing = await processorAdapterFor(c.env).snapshot({ applicationId: app.id, approved, now, days: 30 });
+  return {
+    example: false,
+    business: app.legal_business_name || categoryLabel(app.category),
+    ref: app.public_ref,
+    subtitle: [categoryLabel(app.category), buyerLabel(app.buyer_type)].filter(Boolean).join(" · "),
+    status: { label: app.status_label || "Application received", tone: statusTone(key) },
+    stages,
+    account,
+    activity: all.filter((e) => e.merchant_visible).map((e) => ({ when: e.created_at, body: e.body })),
+    processing,
+    processingNote: approved
+      ? "Processing data is not connected to the portal yet. Every figure in this section is example data, not your account."
+      : "Your merchant account is not open yet. This section previews what the dashboard shows after approval. Every figure here is example data, not your account.",
+  };
+}
+
+function lightChip(label: string, tone: string): string {
+  return `<span class="light-chip is-${esc(tone)}"><i aria-hidden="true"></i><span>${esc(label)}</span></span>`;
 }
 
 export async function applicationPage(c: Ctx, ref: string, notice = ""): Promise<Response> {
@@ -175,7 +264,7 @@ export async function applicationPage(c: Ctx, ref: string, notice = ""): Promise
         ? `<h2>Add an answer</h2><form class="stack-form" method="post" action="/portal/app/${esc(app.public_ref)}/answers">${openFields}<button class="btn-s" type="submit">Save answers</button></form>`
         : ""
     }
-    <h2>Tickets</h2>
+    <h2 id="tickets">Tickets</h2>
     ${ticketHtml || "<p>No tickets yet.</p>"}
     <form class="stack-form" method="post" action="/portal/app/${esc(app.public_ref)}/tickets">
       <h2>Open a ticket</h2>
@@ -319,8 +408,8 @@ function displayValue(field: FieldDef, value: string | string[] | undefined): st
   return parts.map((part) => field.options!.find((opt) => opt.value === part)?.label || part).join(", ");
 }
 
-function shell(c: Ctx, title: string, path: string, body: string): string {
-  return appShell({ title, hostname: new URL(c.req.url).hostname, path, kind: "portal", body });
+function shell(c: Ctx, title: string, path: string, body: string, wide = false): string {
+  return appShell({ title, hostname: new URL(c.req.url).hostname, path, kind: "portal", body, wide });
 }
 
 export function safeNext(value: string | null): string {

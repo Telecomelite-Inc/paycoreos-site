@@ -1,6 +1,6 @@
 # PaycoreOS
 
-Public site, merchant portal, and admin for PaycoreOS, a DBA of Telecom Elite, Inc. The app is a Cloudflare Worker with static assets, D1, and R2.
+Public site, merchant portal, and admin for PaycoreOS LLC The app is a Cloudflare Worker with static assets, D1, and R2.
 
 The $39 application fee is disclosed on the site. The pay button is off until `FEE_PAYMENTS_ENABLED` is set to `true`. There is no Stripe call in this repo.
 
