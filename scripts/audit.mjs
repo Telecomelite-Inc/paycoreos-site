@@ -168,7 +168,8 @@ if (!html["/"].includes("Merchant processing")) fail("home missing eyebrow");
   for (const [path, topic] of Object.entries(topics)) {
     if (!html[path].includes(`<p class="eyebrow rise">${topic}</p>`)) fail(`${path} hero eyebrow should be the page topic`);
   }
-  if (!html["/"].includes("<b>Team experience since 2013</b>")) fail("home pill should read Team experience since 2013");
+  if (!html["/"].includes("<b>Experience since 2013</b>")) fail("home pill should read Experience since 2013");
+  if (!html["/about"].includes("<title>About PaycoreOS | Experience since 2013</title>")) fail("about title should read Experience since 2013");
   for (const path of pages) {
     const text = html[path];
     const plain = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
@@ -176,7 +177,7 @@ if (!html["/"].includes("Merchant processing")) fail("home missing eyebrow");
     if (/<b>Since 2013<\/b>/.test(text)) fail(`${path} has the old Since 2013 pill`);
     if (/(founded|established|incorporated|formed|registered) (in )?2013|PaycoreOS LLC,? (a team )?(at this|has been|since) [^.]*2013|PaycoreOS has done this work since 2013/i.test(plain)) fail(`${path} implies the LLC dates to 2013`);
     if (/<title>[^<]*LLC[^<]*2013/.test(text)) fail(`${path} title ties the LLC to 2013`);
-    if (/\b\d+\s*(-|to|–)?\s*minutes?\b|\b\d+-minute\b/i.test(plain)) fail(`${path} states a call length`);
+    if (/Team experience/i.test(text)) fail(`${path} still says Team experience`);
   }
   const privacy = html["/privacy"].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   for (const line of [
@@ -190,6 +191,24 @@ if (!html["/"].includes("Merchant processing")) fail("home missing eyebrow");
   for (const path of ["/privacy", "/terms", "/application-fee"]) {
     if (!html[path].includes("PaycoreOS LLC")) fail(`${path} missing PaycoreOS LLC`);
     if (/pending registration|not yet registered|being registered|document number|\bEIN\b|Sunbiz/i.test(html[path])) fail(`${path} mentions registration status or numbers`);
+  }
+  if (!html["/"].includes("PaycoreOS calls to go over the file. The call is about 20 minutes.")) fail("home We call you step missing the call length");
+  if ((html["/"].match(/<dl class="fact-row[\s\S]*?<\/dl>/)?.[0].match(/<div><dt>/g) || []).length !== 4) fail("home fact row should have four cards");
+  if (!html["/"].includes("Minutes for the call that goes over the file")) fail("home missing the call minutes fact card");
+  {
+    const cb = html["/call-centers"].match(/<section[^>]*data-chargeback-defense[\s\S]*?<\/section>\s*(?=<section|<aside|<div class="cta|$)/)?.[0] || "";
+    if (!cb) fail("call centers missing the chargeback defense section");
+    else {
+      if (!cb.includes('href="/dispute-defense"')) fail("chargeback section missing the dispute defense link");
+      if (!cb.includes('href="/book"')) fail("chargeback section missing the booking CTA");
+      for (const tool of ["Visa Order Insight", "Rapid Dispute Resolution", "Mastercard Ethoca Alerts", "Compelling Evidence 3.0"]) {
+        if (!cb.includes(tool)) fail(`chargeback section missing ${tool}`);
+      }
+      if (!cb.includes("Example data") || !cb.includes("not a real merchant")) fail("chargeback example card is not labelled as example data");
+      const outsideCard = cb.replace(/<div class="dash dash-cb-card[\s\S]*?<\/section>\s*<\/div>/, "").replace(/<[^>]+>/g, " ");
+      if (/\d+(\.\d+)?%|\$\s?\d|win rate|success rate|guarantee/i.test(outsideCard)) fail("chargeback section states a number, fee or guarantee");
+    }
+    if ((html["/call-centers"].match(/Dispute tools you can add/g) || []).length) fail("call centers still repeats the old dispute tools block");
   }
   const { readFileSync } = await import("node:fs");
   const config = readFileSync(new URL("../src/config.ts", import.meta.url), "utf8");
@@ -453,12 +472,10 @@ call.set("monthly_volume", "10k-50k");
 const called = await fetch(base + "/contact/call", { method: "POST", body: call, redirect: "manual" });
 if (called.status < 300 || called.status > 399) fail(`call request ${called.status}`);
 const booked = await (await fetch(base + "/contact?booked=1")).text();
-if (!booked.includes("PaycoreOS will give you a short call to go over your file.")) fail("call confirmation missing");
-if (/\b\d+\s*minutes?\b|about 20/i.test(booked.replace(/<[^>]+>/g, " "))) fail("call confirmation states a call length");
+if (!booked.includes("PaycoreOS will call. The call is about 20 minutes.")) fail("call confirmation missing");
 {
   const callThanks = await (await fetch(base + "/thank-you?for=call")).text();
-  if (!callThanks.includes("PaycoreOS will give you a short call to go over your file.")) fail("thank-you call confirmation missing");
-  if (/\b\d+\s*minutes?\b/i.test(callThanks.replace(/<[^>]+>/g, " "))) fail("thank-you call confirmation states a call length");
+  if (!callThanks.includes("PaycoreOS will call. The call is about 20 minutes.")) fail("thank-you call confirmation missing");
 }
 if (/no calendar|booking link/i.test(booked)) fail("call page mentions a missing calendar");
 if (booked.includes("fee_paid") || booked.includes('data-paycore-also="fee_paid"')) fail("call request fired fee_paid");
