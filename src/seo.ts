@@ -93,7 +93,7 @@ export const PAGES: PageSeo[] = [
   },
   {
     path: "/about",
-    title: "About PaycoreOS | Team experience since 2013",
+    title: "About PaycoreOS | Experience since 2013",
     description:
       "PaycoreOS LLC is run by a team at this since 2013. 98% boarding success across hundreds of applications since 2013.",
     h1: "About PaycoreOS",
