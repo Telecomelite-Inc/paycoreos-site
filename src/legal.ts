@@ -36,7 +36,7 @@ function legalPage(opts: { title: string; effective: string; intro: string; body
 export function privacyHtml(): string {
   return legalPage({
     title: "Privacy policy",
-    effective: "Effective October 23, 2026. The contact and appointment section was added November 9, 2026.",
+    effective: "Effective October 23, 2026. Last updated December 15, 2026: appointments are booked on Google Calendar, and the contact and recording language changed to match.",
     intro: "This page says what we collect when you use paycoreos.com, what we do with it, and what we do not do with it. The application fee is covered in the terms, not here.",
     body: `  <h2>Who we are</h2>
   <p>PaycoreOS is operated by ${COMPANY}. When this policy says "we," it means that company. The address and email above, and the phone on the contact page, are the ones to use. The address is a public business address.</p>
@@ -53,9 +53,9 @@ export function privacyHtml(): string {
   <p>When something on your timeline changes in a way you are meant to see, we email you from an address on our domain, paycoreos.com. Notes our staff keep for themselves are not emailed and do not show on your timeline. Email delivery is marked and stored. It is sent when the inbox is ready.</p>
   <h2>Contact messages and appointments</h2>
   <p>If you use the contact form, we store your name, email, phone if you enter one, the reason you chose, and your message. A request for a call also stores what you sell, whether you already take cards or a bank declined the file, and a rough monthly card volume.</p>
-  <p>If you book a time, we store your name, email, phone, business name if you enter one, the reason for the call, any note, and the time. We also store whether you checked the box that agrees to calls and texts, and whether you checked the box that agrees to a recorded call. Those boxes start unchecked. You can book a time without checking them.</p>
-  <p>A booked call may be recorded only when you have agreed. Florida law requires every person on the call to consent before it is recorded.</p>
-  <p>We do not send the appointment to another system unless that connection is turned on in our admin. It is off unless we turn it on.</p>
+  <p>Appointments are booked on our Google Calendar booking page, which opens in a new tab. You give your name, email, phone, and any note on that page, and the booking goes to our calendar. Google runs that page, and Google's privacy policy covers what Google collects there.</p>
+  <p>By booking a time, sending a contact message, or submitting the application, you agree that PaycoreOS may contact you by phone or email about that request.</p>
+  <p>We do not record calls unless we ask at the start of the call and you agree.</p>
   <h2>The $39 fee</h2>
   <p>If you pay the application fee, the payment company that runs checkout receives the card details. We receive the result: paid or not paid, the amount, and a reference number we can match to your application. Do not send us a card number by email or in a ticket.</p>
   <p>The fee is for our review and submission. It is not your customer processing. The terms explain when it is refunded. The pay button stays off, and the fee is not collected, until the fee account is ready.</p>
@@ -75,6 +75,7 @@ export function privacyHtml(): string {
   <p>We share an application with the company we assign, so they can underwrite it. You will not be told which company that is.</p>
   <p>We share the fee with the company that collects the $39, once that account exists. That is either our own fee account or, if we use one, a merchant account that belongs to ${COMPANY} and is approved for this charge. It is not an account in your name. No card is collected while the pay button is off.</p>
   <p>We use email on our own domain to send the messages described above.</p>
+  <p>Appointment details you enter on the booking page are held by Google, which runs our calendar.</p>
   <p>We share a page event and a click id with Meta, Google, or LinkedIn when those tags are installed, as described above. We do not share the application file with them. The tags are not on this site yet.</p>
   <p>If a bank, a card network, or a government office requires a record, we will provide what that request actually covers. We do not volunteer your file for marketing.</p>
   <h2>How long we keep it</h2>
@@ -91,7 +92,7 @@ export function privacyHtml(): string {
 export function termsHtml(): string {
   return legalPage({
     title: "Terms of use",
-    effective: "Effective October 23, 2026.",
+    effective: "Effective October 23, 2026. Last updated December 15, 2026: the rate language under No guaranteed result.",
     intro: "These terms cover the website, the application, the $39 fee, and the merchant portal. The privacy policy says what we do with your information. If you apply, you agree to both.",
     body: `  <h2>The service</h2>
   <p>PaycoreOS reviews a merchant application and submits it. We place processing, a gateway or virtual terminal, point of sale, invoicing, and Visa and Mastercard dispute tools when they fit the way you take payments. The Authorize.Net gateway and the NMI gateway are gateways PaycoreOS resells. They are not the company that underwrites the account.</p>

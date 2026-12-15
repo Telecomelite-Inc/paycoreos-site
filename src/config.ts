@@ -1,7 +1,7 @@
 // Business contact details and the booking link. Every page reads these from here.
 
-// TODO(PENDING): PaycoreOS LLC is being registered on Sunbiz. The legal pages
-// (/privacy, /terms, /application-fee) go live only once the LLC is registered.
+// Legal name on every page. Counsel should review /privacy, /terms and
+// /application-fee (and the fee disclosure in util.ts) before launch.
 export const COMPANY = "PaycoreOS LLC";
 
 // Ryan's Google Calendar "all booking pages" share link. /book opens it in a new tab:
