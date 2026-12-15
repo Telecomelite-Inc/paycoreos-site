@@ -287,6 +287,10 @@ export function exampleDashboardModel(now: Date): DashboardModel {
 }
 
 // Homepage hero: the same panels inside window chrome, with view tabs.
+export function exampleChargebacksCard(now: Date): string {
+  return `<div class="dash dash-cb-card" role="region" aria-label="Example chargebacks card with example data">${disputes(exampleSnapshot(now), true, "p", 3, "Chargebacks")}</div>`;
+}
+
 export function heroDashboard(now: Date): string {
   const m = exampleDashboardModel(now);
   const p = m.processing;

@@ -1,7 +1,7 @@
 import { withQuery } from "./attr";
 import { savingsCalculator } from "./calculator";
 import { TRUST_SIGNALS, type TrustSignal } from "./config";
-import { heroDashboard } from "./dashboard";
+import { exampleChargebacksCard, heroDashboard } from "./dashboard";
 import { highRiskFaq } from "./faq";
 import { ARROW, pageHero } from "./layout";
 import { pageSeo, type PageSeo } from "./seo";
@@ -44,7 +44,7 @@ function storyRows(html: string): string {
 
 function offerPage(
   apply: (href: string) => string,
-  opts: { eyebrow: string; h1: string; sub: string; applyHref: string; image: string; alt: string; painTitle: string; pain: string; story: string; boarding?: boolean; calculator?: boolean; review?: boolean; faq?: boolean; params?: URLSearchParams },
+  opts: { eyebrow: string; h1: string; sub: string; applyHref: string; image: string; alt: string; painTitle: string; pain: string; story: string; boarding?: boolean; calculator?: boolean; review?: boolean; faq?: boolean; chargebacks?: boolean; params?: URLSearchParams },
 ): string {
   const href = esc(opts.applyHref);
   const proof =
@@ -89,8 +89,52 @@ function offerPage(
   </section>
   ${opts.calculator ? savingsCalculator({ apply, applyHref: opts.applyHref, params: opts.params, alt: true }) : ""}
   ${opts.review ? statementReview(apply, true) : ""}
-  ${opts.faq ? highRiskFaq({ bookHref: apply("/book"), alt: true }) : ""}
+  ${opts.chargebacks ? chargebackDefense(apply) : ""}
+  ${opts.faq ? highRiskFaq({ bookHref: apply("/book"), alt: !opts.chargebacks }) : ""}
   ${ctaBand(apply, { title: "Start the application", applyHref: opts.applyHref })}`;
+}
+
+function chargebackDefense(apply: (href: string) => string): string {
+  return `<section class="section alt cb-section" id="chargeback-defense" data-chargeback-defense aria-labelledby="cb-h">
+    <div class="container cb-grid">
+      <div class="cb-copy reveal">
+        <p class="eyebrow">Chargeback defense</p>
+        <h2 id="cb-h">Prevent and fight chargebacks on phone sales</h2>
+        <p class="lede">When the card is not present, as with phone sales, underwriters expect more chargebacks. You can add Visa and Mastercard dispute tools to the account, so more disputes are settled before they become chargebacks.</p>
+        <div class="cb-steps">
+          <div>
+            <h3>Prevent</h3>
+            <ul class="cb-list">
+              <li>Keep your descriptor recognizable so customers know the charge.</li>
+              <li>Refund quickly when a customer asks.</li>
+              <li>Keep good records. The form already asks for the agreements and scripts your agents use.</li>
+              <li>Use dispute tools such as Visa Order Insight, Rapid Dispute Resolution, and Mastercard Ethoca Alerts to settle disputes before they become chargebacks.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Fight</h3>
+            <ul class="cb-list">
+              <li>A chargeback comes with a date to respond by.</li>
+              <li>Answer it with the records you kept: the agreement, the script, and the order.</li>
+              <li>Ask for the tools that fit the account. Compelling Evidence 3.0 is on the list below.</li>
+            </ul>
+          </div>
+        </div>
+        <h3 class="cb-tools-h">Visa and Mastercard dispute tools you can add</h3>
+        ${TOOLS}
+        <p class="cb-note">Already accept cards on another account? Dispute defense is its own application. It does not open a new processing account.</p>
+        <div class="cb-actions">
+          <a class="btn-p" href="${esc(apply("/book"))}">Book an appointment ${ARROW}</a>
+          <a class="text-link" href="${esc(apply("/dispute-defense"))}">Dispute defense for businesses that already accept cards ${ARROW}</a>
+        </div>
+      </div>
+      <figure class="cb-visual reveal">
+        ${exampleChargebacksCard(new Date())}
+        <div class="cb-tools-card" aria-hidden="true">${VISUAL_DEFENSE}</div>
+        <figcaption>The chargebacks card from the merchant portal. Example data, not a real merchant.</figcaption>
+      </figure>
+    </div>
+  </section>`;
 }
 
 const REVIEW_ICON = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M14 3v5h5v2"/><path d="M8.5 9h3M8.5 13h3"/><circle cx="16.5" cy="16.5" r="3.5"/><path d="m19 19 2 2"/></svg>`;
@@ -197,9 +241,8 @@ export function marketingMain(path: string, url: URL, contactReceived: boolean):
           <li>Agreements the call center uses.</li>
           <li>Scripts the agents read.</li>
           <li>Articles of incorporation or organization.</li>
-        </ul>
-        <h2>Dispute tools you can add</h2>
-        ${TOOLS}`,
+        </ul>`,
+        chargebacks: true,
       });
     case "/ecommerce":
       return offerPage(apply, {
@@ -587,7 +630,7 @@ const VISUAL_GATEWAY = `<div class="ui">
 function homePage(apply: (href: string) => string, params: URLSearchParams): string {
   return `<header class="hero-home">
     <div class="hero-home-copy">
-      <p class="hero-pill rise"><b>Team experience since 2013</b><span>Merchant processing</span></p>
+      <p class="hero-pill rise"><b>Experience since 2013</b><span>Merchant processing</span></p>
       <h1 class="rise rise-1">Payments infrastructure that accepts, settles and defends.</h1>
       <p class="home-sub rise rise-2">Processing, point of sale, and dispute defense for call centers, online stores, retailers, and restaurants. Already processing, just starting, or declined by a big bank.</p>
       <div class="home-cta rise rise-3">
@@ -641,9 +684,10 @@ function homePage(apply: (href: string) => string, params: URLSearchParams): str
       <div class="section-head reveal"><p class="eyebrow">Process</p><h2>How it works</h2></div>
       ${STEPS(apply)}
       <dl class="fact-row reveal">
-        <div><dt>Team experience since</dt><dd class="mono">${count(2013, { from: 2000 })}</dd></div>
+        <div><dt>Experience since</dt><dd class="mono">${count(2013, { from: 2000 })}</dd></div>
         <div><dt>Business hours for most underwriting decisions. Not a promise of approval.</dt><dd class="mono">${count(24)}–${count(72)}</dd></div>
         <div><dt>Application fee</dt><dd class="mono">${count(39, { prefix: "$" })}</dd></div>
+        <div><dt>Minutes for the call that goes over the file</dt><dd class="mono">${count(20)}</dd></div>
       </dl>
     </div>
   </section>
@@ -654,7 +698,7 @@ function STEPS(apply: (href: string) => string): string {
   return `<ol class="step-list" data-steps>
         <li><h3>Tell us how you take payments</h3><p>The form matches the business. You say what you sell and how the card is taken.</p></li>
         <li><h3>We review the file</h3><p>Most underwriting decisions within 24–72 business hours. That is the usual pace. It is not a promise of approval.</p></li>
-        <li><h3>We call you</h3><p>PaycoreOS makes a short call to go over the file. <a href="${esc(apply("/book"))}">Book an appointment</a>.</p></li>
+        <li><h3>We call you</h3><p>PaycoreOS calls to go over the file. The call is about 20 minutes. <a href="${esc(apply("/book"))}">Book an appointment</a>.</p></li>
       </ol>`;
 }
 
@@ -686,7 +730,7 @@ export function contactMain(
   const received = state.received
     ? '<p class="ok" role="status">We saved your message. Email from this site is not being sent yet. If you need an answer sooner, <a href="/book">book an appointment</a>.</p>'
     : "";
-  const bookedNote = booked ? '<p class="ok" role="status">PaycoreOS will give you a short call to go over your file.</p>' : "";
+  const bookedNote = booked ? '<p class="ok" role="status">PaycoreOS will call. The call is about 20 minutes.</p>' : "";
   return `${pageHero({
     eyebrow: "Contact",
     h1: "Contact PaycoreOS",
