@@ -560,14 +560,115 @@ function aboutPage(apply: (href: string) => string): string {
   ${ctaBand(apply, { title: "Start the application", applyHref: apply("/apply") })}`;
 }
 
-function pathCard(href: string, src: string, alt: string, title: string, benefit: string): string {
-  return `<a class="path-card tilt reveal" href="${esc(href)}">
-    <div class="path-media"><img ${picture(src, "(max-width: 720px) 112px, (max-width: 999px) 46vw, 380px")} alt="${esc(alt)}" width="960" height="720" loading="lazy" decoding="async"></div>
-    <div class="path-body">
-      <h3>${esc(title)} ${ARROW}</h3>
-      <p>${esc(benefit)}</p>
-    </div>
-  </a>`;
+type Business = {
+  slug: string;
+  href: string;
+  image: string;
+  alt: string;
+  name: string;
+  copy: string;
+  cta: string;
+  tagsLabel: string;
+  tags: string[];
+};
+
+const BUSINESSES: Business[] = [
+  {
+    slug: "call-centers",
+    href: "/call-centers",
+    image: "/assets/home/home-call-centers.webp",
+    alt: "Call center agents wearing headsets",
+    name: "Call centers",
+    copy: "Take card payments over the phone, with a virtual terminal and invoicing.",
+    cta: "Explore call centers",
+    tagsLabel: "What you can ask for",
+    tags: ["Virtual terminal", "Invoices", "Payment links", "QR code", "Authorize.Net or NMI gateway", "Visa and Mastercard dispute tools"],
+  },
+  {
+    slug: "ecommerce",
+    href: "/ecommerce",
+    image: "/assets/home/home-ecommerce.webp",
+    alt: "Boxes packed for an online store",
+    name: "Online stores",
+    copy: "Add a gateway, checkout, and chargeback defense for the store.",
+    cta: "Explore online stores",
+    tagsLabel: "What you can ask for",
+    tags: ["Authorize.Net or NMI gateway", "Hosted checkout", "Recurring billing", "Virtual terminal", "Invoices", "Dispute tools"],
+  },
+  {
+    slug: "retail",
+    href: "/retail",
+    image: "/assets/home/home-retail.webp",
+    alt: "Retail counter with folded goods and a card reader",
+    name: "Retail",
+    copy: "Take cards at the counter, on a handheld, or with tap to pay.",
+    cta: "Explore retail",
+    tagsLabel: "What you can ask for",
+    tags: ["Counter terminal", "Handheld", "Tap to pay on a phone", "Bank payments", "EBT", "Connect a Clover you already own"],
+  },
+  {
+    slug: "restaurants",
+    href: "/restaurants",
+    image: "/assets/home/home-restaurants.webp",
+    alt: "Server holding a handheld card reader in a restaurant",
+    name: "Restaurants",
+    copy: "Check out at the table or the counter with a handheld.",
+    cta: "Explore restaurants",
+    tagsLabel: "What you can ask for",
+    tags: ["Handheld at the table", "Counter terminal", "Tap to pay", "Connect a Clover you already own", "EBT"],
+  },
+  {
+    slug: "dispute-defense",
+    href: "/dispute-defense",
+    image: "/assets/home/home-dispute.webp",
+    alt: "Business owner reviewing dispute paperwork",
+    name: "Dispute defense",
+    copy: "For a business that already accepts cards and wants dispute tools.",
+    cta: "Explore dispute defense",
+    tagsLabel: "Dispute tools you can add",
+    tags: ["Visa Order Insight", "Rapid Dispute Resolution", "Cardholder Dispute Resolution Network", "Resolve", "Compelling Evidence 3.0", "Mastercard Ethoca Alerts", "Ethoca Consumer Clarity"],
+  },
+  {
+    slug: "declined",
+    href: "/declined",
+    image: "/assets/home/home-declined.webp",
+    alt: "Shop owner holding a plain envelope",
+    name: "Declined by a big bank",
+    copy: "A bank decline does not stop the PaycoreOS application.",
+    cta: "Explore bank declines",
+    tagsLabel: "You can still apply as",
+    tags: ["Call center", "Online store", "Retail", "Restaurant", "Dispute defense"],
+  },
+];
+
+function businessSwitcher(apply: (href: string) => string): string {
+  const total = String(BUSINESSES.length).padStart(2, "0");
+  const tabs = BUSINESSES.map(
+    (b, i) => `<li><a class="biz-tab${i === 0 ? " is-active" : ""}" id="biz-tab-${b.slug}" href="${esc(apply(b.href))}" data-biz-tab="${b.slug}"><span class="biz-num mono" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><span class="biz-name">${esc(b.name)}</span>${ARROW}</a></li>`,
+  ).join("");
+  const panels = BUSINESSES.map(
+    (b, i) => `<div class="biz-panel${i === 0 ? " is-active" : ""}" id="biz-panel-${b.slug}" data-biz-panel="${b.slug}">
+          <div class="biz-media">
+            <img ${picture(b.image, "(max-width: 960px) 92vw, 760px")} alt="${esc(b.alt)}" width="960" height="720" loading="lazy" decoding="async">
+            <span class="biz-meta mono" aria-hidden="true"><b>${String(i + 1).padStart(2, "0")}</b> / ${total}<span>${esc(b.href)}</span></span>
+          </div>
+          <div class="biz-body">
+            <h3>${esc(b.name)}</h3>
+            <p class="biz-copy">${esc(b.copy)}</p>
+            <p class="biz-label mono" id="biz-label-${b.slug}">${esc(b.tagsLabel)}</p>
+            <ul class="biz-tags" aria-labelledby="biz-label-${b.slug}">${b.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+            <a class="btn-p biz-cta" href="${esc(apply(b.href))}">${esc(b.cta)} ${ARROW}</a>
+          </div>
+        </div>`,
+  ).join("");
+  return `<div class="biz on-dark reveal" data-biz>
+        <div class="biz-nav">
+          <div class="biz-nav-head"><span class="biz-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono" aria-hidden="true">Businesses · ${total}</span></div>
+          <ul class="biz-tabs" data-biz-tabs aria-label="Business types">${tabs}</ul>
+          <p class="biz-nav-foot">The same application for every business. You say how the card is taken.</p>
+        </div>
+        <div class="biz-stage">${panels}</div>
+      </div>`;
 }
 
 function productBlock(visual: string, tone: string, title: string, href: string, copy: string, wide = false): string {
@@ -654,14 +755,7 @@ function homePage(apply: (href: string) => string, params: URLSearchParams): str
   <section class="section after-hero">
     <div class="container">
       <div class="section-head reveal"><p class="eyebrow">Solutions</p><h2>Choose the business</h2></div>
-      <div class="path-grid">
-        ${pathCard(apply("/call-centers"), "/assets/home/home-call-centers.webp", "Call center agents wearing headsets", "Call centers", "Take card payments over the phone, with a virtual terminal and invoicing.")}
-        ${pathCard(apply("/ecommerce"), "/assets/home/home-ecommerce.webp", "Boxes packed for an online store", "Online stores", "Add a gateway, checkout, and chargeback defense for the store.")}
-        ${pathCard(apply("/retail"), "/assets/home/home-retail.webp", "Retail counter with folded goods and a card reader", "Retail", "Take cards at the counter, on a handheld, or with tap to pay.")}
-        ${pathCard(apply("/restaurants"), "/assets/home/home-restaurants.webp", "Server holding a handheld card reader in a restaurant", "Restaurants", "Check out at the table or the counter with a handheld.")}
-        ${pathCard(apply("/dispute-defense"), "/assets/home/home-dispute.webp", "Business owner reviewing dispute paperwork", "Dispute defense", "For a business that already accepts cards and wants dispute tools.")}
-        ${pathCard(apply("/declined"), "/assets/home/home-declined.webp", "Shop owner holding a plain envelope", "Declined by a big bank", "A bank decline does not stop the PaycoreOS application.")}
-      </div>
+      ${businessSwitcher(apply)}
       <p class="home-also reveal"><span>Already processing? <a href="${esc(apply("/switching"))}">Bring your statement.</a></span> <span>New business? <a href="${esc(apply("/startups"))}">Open a first merchant account.</a></span></p>
     </div>
   </section>

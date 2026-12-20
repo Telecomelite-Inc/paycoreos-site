@@ -199,6 +199,134 @@
     else window.addEventListener("load", idle, { once: true });
   }
 
+  // Business switcher: links to each page without JS, upgraded here to tabs.
+  document.querySelectorAll("[data-biz]").forEach(function (root) {
+    var list = root.querySelector("[data-biz-tabs]");
+    var tabs = Array.prototype.slice.call(root.querySelectorAll("[data-biz-tab]"));
+    var panels = {};
+    root.querySelectorAll("[data-biz-panel]").forEach(function (p) { panels[p.getAttribute("data-biz-panel")] = p; });
+    if (!list || !tabs.length) return;
+    var stacked = window.matchMedia("(max-width: 960px)");
+    var hoverable = window.matchMedia("(hover: hover) and (pointer: fine)");
+    var hoverTimer = 0;
+
+    list.setAttribute("role", "tablist");
+    var orient = function () { list.setAttribute("aria-orientation", stacked.matches ? "horizontal" : "vertical"); };
+    orient();
+    if (stacked.addEventListener) stacked.addEventListener("change", orient);
+    tabs.forEach(function (tab) {
+      var panel = panels[tab.getAttribute("data-biz-tab")];
+      tab.parentNode.setAttribute("role", "presentation");
+      tab.setAttribute("role", "tab");
+      if (panel) {
+        tab.setAttribute("aria-controls", panel.id);
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", tab.id);
+      }
+    });
+
+    var current = tabs.filter(function (t) { return t.classList.contains("is-active"); })[0] || tabs[0];
+    var select = function (tab, focus) {
+      current = tab;
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        var panel = panels[t.getAttribute("data-biz-tab")];
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.setAttribute("tabindex", on ? "0" : "-1");
+        if (panel) {
+          panel.classList.toggle("is-active", on);
+          if (on) panel.removeAttribute("aria-hidden");
+          else panel.setAttribute("aria-hidden", "true");
+        }
+      });
+      if (focus) tab.focus();
+    };
+    select(current, false);
+    root.classList.add("is-live");
+
+    // Auto-rotation. The active tab's progress bar is a CSS animation; when it ends, the next tab is selected,
+    // so pausing the bar (animation-play-state) also pauses the rotation.
+    var ROTATE_MS = 3000;
+    var auto = false;
+    var hold = { hover: false, focus: false, offscreen: true, hidden: document.hidden };
+    var toggle = null;
+    var sync = function () {
+      var paused = hold.hover || hold.focus || hold.offscreen || hold.hidden;
+      root.classList.toggle("is-auto", auto);
+      root.classList.toggle("is-paused", auto && paused);
+      if (toggle) {
+        toggle.setAttribute("aria-label", auto ? "Pause automatic rotation" : "Play automatic rotation");
+        toggle.setAttribute("data-state", auto ? "playing" : "stopped");
+        toggle.lastChild.textContent = auto ? "Pause" : "Play";
+      }
+    };
+    var stop = function () { if (auto) { auto = false; sync(); } };
+    if (!reduce && canObserve) {
+      auto = true;
+      root.style.setProperty("--biz-rotate", ROTATE_MS + "ms");
+      var head = root.querySelector(".biz-nav-head");
+      if (head) {
+        toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "biz-auto mono";
+        toggle.innerHTML = '<svg class="biz-auto-pause" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor"/></svg><svg class="biz-auto-play" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg><span></span>';
+        toggle.addEventListener("click", function () { auto = !auto; sync(); });
+        head.appendChild(toggle);
+      }
+      new IntersectionObserver(function (entries) {
+        hold.offscreen = !entries[entries.length - 1].isIntersecting;
+        sync();
+      }, { threshold: 0.35 }).observe(root);
+      document.addEventListener("visibilitychange", function () { hold.hidden = document.hidden; sync(); });
+      root.addEventListener("pointerenter", function (event) { if (event.pointerType === "mouse") { hold.hover = true; sync(); } });
+      root.addEventListener("pointerleave", function (event) { if (event.pointerType === "mouse") { hold.hover = false; sync(); } });
+      root.addEventListener("focusin", function (event) {
+        var keyboard = true;
+        try { keyboard = event.target.matches(":focus-visible"); } catch (e) {}
+        if (keyboard) { hold.focus = true; sync(); }
+      });
+      root.addEventListener("focusout", function (event) {
+        if (!event.relatedTarget || !root.contains(event.relatedTarget)) { hold.focus = false; sync(); }
+      });
+      list.addEventListener("animationend", function (event) {
+        if (!auto || !/^biz-fill/.test(event.animationName) || event.target !== current) return;
+        select(tabs[(tabs.indexOf(current) + 1) % tabs.length], false);
+      });
+      sync();
+    }
+
+    list.addEventListener("click", function (event) {
+      var tab = event.target.closest("[data-biz-tab]");
+      if (!tab || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      stop();
+      select(tab, true);
+    });
+    list.addEventListener("keydown", function (event) {
+      var i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      var next = -1;
+      if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (i + 1) % tabs.length;
+      else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      else if (event.key === " ") next = i;
+      if (next < 0) return;
+      event.preventDefault();
+      stop();
+      select(tabs[next], true);
+    });
+    tabs.forEach(function (tab) {
+      tab.addEventListener("pointerenter", function (event) {
+        if (event.pointerType !== "mouse" || !hoverable.matches) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(function () { select(tab, false); }, 120);
+      });
+      tab.addEventListener("pointerleave", function () { clearTimeout(hoverTimer); });
+    });
+  });
+
   if (reduce || !canObserve) {
     document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
     return;

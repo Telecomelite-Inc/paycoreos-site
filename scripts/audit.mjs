@@ -164,6 +164,22 @@ if (html["/dispute-defense"].includes("Start a processing application")) fail("u
 if (!html["/"].includes('href="/declined"') && !html["/"].includes("href=\"/declined?")) fail("home missing declined path");
 if (!html["/"].includes("Merchant processing")) fail("home missing eyebrow");
 {
+  const biz = html["/"].match(/<div class="biz on-dark reveal" data-biz>[\s\S]*?<p class="home-also/)?.[0] || "";
+  if (!biz) fail("home missing the business switcher");
+  const slugs = { "call-centers": "/call-centers", ecommerce: "/ecommerce", retail: "/retail", restaurants: "/restaurants", "dispute-defense": "/dispute-defense", declined: "/declined" };
+  for (const [slug, href] of Object.entries(slugs)) {
+    if (!new RegExp(`<a class="biz-tab[^"]*" id="biz-tab-${slug}" href="${href}"`).test(biz)) fail(`business switcher tab ${slug} is not a link to ${href}`);
+    if (!biz.includes(`id="biz-panel-${slug}"`)) fail(`business switcher missing panel ${slug}`);
+    if (!new RegExp(`id="biz-panel-${slug}"[\\s\\S]*?<a class="btn-p biz-cta" href="${href}"`).test(biz)) fail(`business switcher panel ${slug} CTA does not link to ${href}`);
+  }
+  if ((biz.match(/class="biz-panel is-active"/g) || []).length !== 1) fail("business switcher should render exactly one active panel");
+  for (const name of ["Call centers", "Online stores", "Retail", "Restaurants", "Dispute defense", "Declined by a big bank"]) if (!biz.includes(`<span class="biz-name">${name}</span>`)) fail(`business switcher missing ${name}`);
+  if (/\d+%|\$\d/.test(biz.replace(/<[^>]+>/g, " "))) fail("business switcher shows a number or price");
+  const js = await (await fetch(base + "/site.js")).text();
+  if (!js.includes("var ROTATE_MS = 3000;")) fail("business switcher should rotate every 3000 ms");
+  if (!/if \(!reduce && canObserve\) \{\s*auto = true;/.test(js)) fail("business switcher must not auto-rotate under reduced motion");
+}
+{
   const topics = { "/call-centers": "Call centers", "/ecommerce": "Online stores", "/retail": "Retail", "/restaurants": "Restaurants", "/switching": "Already processing", "/startups": "New businesses", "/declined": "Declined by a bank", "/dispute-defense": "Dispute defense" };
   for (const [path, topic] of Object.entries(topics)) {
     if (!html[path].includes(`<p class="eyebrow rise">${topic}</p>`)) fail(`${path} hero eyebrow should be the page topic`);
