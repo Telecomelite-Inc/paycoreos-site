@@ -663,7 +663,7 @@ function businessSwitcher(apply: (href: string) => string): string {
   ).join("");
   return `<div class="biz on-dark reveal" data-biz>
         <div class="biz-nav">
-          <p class="biz-nav-head" aria-hidden="true"><span class="biz-dots"><i></i><i></i><i></i></span><span class="mono">Businesses · ${total}</span></p>
+          <div class="biz-nav-head"><span class="biz-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono" aria-hidden="true">Businesses · ${total}</span></div>
           <ul class="biz-tabs" data-biz-tabs aria-label="Business types">${tabs}</ul>
           <p class="biz-nav-foot">The same application for every business. You say how the card is taken.</p>
         </div>

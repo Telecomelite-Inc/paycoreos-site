@@ -175,6 +175,9 @@ if (!html["/"].includes("Merchant processing")) fail("home missing eyebrow");
   if ((biz.match(/class="biz-panel is-active"/g) || []).length !== 1) fail("business switcher should render exactly one active panel");
   for (const name of ["Call centers", "Online stores", "Retail", "Restaurants", "Dispute defense", "Declined by a big bank"]) if (!biz.includes(`<span class="biz-name">${name}</span>`)) fail(`business switcher missing ${name}`);
   if (/\d+%|\$\d/.test(biz.replace(/<[^>]+>/g, " "))) fail("business switcher shows a number or price");
+  const js = await (await fetch(base + "/site.js")).text();
+  if (!js.includes("var ROTATE_MS = 3000;")) fail("business switcher should rotate every 3000 ms");
+  if (!/if \(!reduce && canObserve\) \{\s*auto = true;/.test(js)) fail("business switcher must not auto-rotate under reduced motion");
 }
 {
   const topics = { "/call-centers": "Call centers", "/ecommerce": "Online stores", "/retail": "Retail", "/restaurants": "Restaurants", "/switching": "Already processing", "/startups": "New businesses", "/declined": "Declined by a bank", "/dispute-defense": "Dispute defense" };

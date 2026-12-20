@@ -1429,6 +1429,28 @@ fieldset.field > .help { margin: -4px 0 10px; }
 .biz-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.035); }
 .biz-tab.is-active { color: #fff; background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.1); }
 .biz-tab.is-active::before { transform: scaleY(1); }
+.biz-tab::after {
+  content: ""; position: absolute; left: 16px; right: 16px; bottom: 6px; height: 2px; border-radius: 2px;
+  background: var(--lime); box-shadow: 0 0 10px rgba(166, 226, 126, 0.7);
+  opacity: 0; transform: scaleX(0); transform-origin: left;
+}
+.biz.is-auto .biz-tab.is-active {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12));
+  background-repeat: no-repeat; background-size: calc(100% - 32px) 2px; background-position: 16px calc(100% - 6px);
+}
+.biz.is-auto .biz-tab.is-active::after { opacity: 1; animation: biz-fill-x var(--biz-rotate, 3000ms) linear both; }
+.biz.is-auto.is-paused .biz-tab.is-active::after { animation-play-state: paused; }
+@keyframes biz-fill-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.biz-auto {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 7px; min-height: 28px; padding: 4px 11px;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04);
+  color: var(--b-text); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.biz-auto:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.28); }
+.biz-auto:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.biz-auto svg { color: var(--lime); }
+.biz-auto[data-state="playing"] .biz-auto-play, .biz-auto[data-state="stopped"] .biz-auto-pause { display: none; }
 .biz-tab.is-active .biz-num { color: var(--lime); }
 .biz-tab.is-active .arrow, .biz-tab:hover .arrow { opacity: 1; transform: none; }
 .biz-tab.is-active .arrow { color: var(--lime); }
@@ -1495,6 +1517,9 @@ fieldset.field > .help { margin: -4px 0 10px; }
   .biz-tab { grid-template-columns: auto minmax(0, 1fr); gap: 8px; padding: 11px 12px; font-size: 0.95rem; background: rgba(255, 255, 255, 0.03); border-color: var(--b-line); }
   .biz-tab::before { left: 10px; right: 10px; top: auto; bottom: 0; width: auto; height: 2px; transform: scaleX(0); }
   .biz-tab.is-active::before { transform: scaleX(1); }
+  .biz-tab::after { left: 10px; right: 10px; bottom: 0; }
+  .biz.is-auto .biz-tab.is-active { background-size: calc(100% - 20px) 2px; background-position: 10px 100%; }
+  .biz.is-auto .biz-tab.is-active::before { opacity: 0; }
   .biz-tab .arrow { display: none; }
   .biz-panel { min-height: 0; grid-template-rows: auto 1fr; }
   .biz-media { grid-area: 1 / 1; aspect-ratio: 2 / 1; }
